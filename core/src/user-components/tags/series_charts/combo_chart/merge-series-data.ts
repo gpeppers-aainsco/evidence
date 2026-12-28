@@ -56,7 +56,10 @@ export function getXColumnType(seriesData: SeriesDataInput[], xColumnName: strin
 	return 'string';
 }
 
-function getXColumnMeta(seriesData: SeriesDataInput[], xColumnName: string): SeriesDataInput['columns'][number] | undefined {
+function getXColumnMeta(
+	seriesData: SeriesDataInput[],
+	xColumnName: string
+): SeriesDataInput['columns'][number] | undefined {
 	for (const series of seriesData) {
 		const xCol = series.columns.find((c) => c.name === xColumnName);
 		if (xCol) return xCol;
@@ -85,9 +88,14 @@ export function mergeSeriesData(
 
 	const xMeta = getXColumnMeta(seriesData, xColumnName);
 
-	const allColumns: Array<{ name: string; jsType: string; clickhouseType?: string; fmt?: string }> = [
-		{ name: xColumnName, jsType: xMeta?.jsType ?? 'string', clickhouseType: xMeta?.clickhouseType }
-	];
+	const allColumns: Array<{ name: string; jsType: string; clickhouseType?: string; fmt?: string }> =
+		[
+			{
+				name: xColumnName,
+				jsType: xMeta?.jsType ?? 'string',
+				clickhouseType: xMeta?.clickhouseType
+			}
+		];
 
 	// Build a map of (x-value, series-value) -> merged row
 	const mergedData = new Map<string, Record<string, unknown>>();

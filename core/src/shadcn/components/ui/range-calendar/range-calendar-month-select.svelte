@@ -14,7 +14,7 @@
 
 <span
 	class={cn(
-		'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 relative flex cursor-pointer rounded-md transition-colors',
+		'relative flex cursor-pointer rounded-md transition-colors hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
 		className
 	)}
 >
@@ -37,7 +37,7 @@
 				{/each}
 			</select>
 			<span
-				class="[&>svg]:text-muted-foreground flex h-8 items-center gap-1 rounded-md px-2 text-sm font-medium select-none [&>svg]:size-3.5"
+				class="flex h-8 items-center gap-1 rounded-md px-2 text-sm font-medium select-none [&>svg]:size-3.5 [&>svg]:text-muted-foreground"
 				aria-hidden="true"
 			>
 				{monthItems.find((item) => item.value === value)?.label || selectedMonthItem.label}

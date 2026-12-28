@@ -557,14 +557,12 @@ function buildCombinedTemporalCTE(
 ### Unit Tests Needed
 
 1. **Grouping logic:**
-
    - Same temporal period → grouped
    - Different temporal periods → separate fragments
    - Different base filters → separate fragments
    - Mix of target and temporal → target inline, temporal grouped
 
 2. **SQL correctness:**
-
    - Verify combined CTEs produce same results as separate CTEs
    - Verify JOIN logic works correctly with grouped fragments
    - Verify calculation columns reference correct fragment columns

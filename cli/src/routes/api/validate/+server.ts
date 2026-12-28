@@ -60,10 +60,7 @@ function findTargetFile(files: MarkdownFile[], target: string): MarkdownFile | u
 		.replace(/^pages\//, '')
 		.replace(/\.md$/, '');
 	return files.find(
-		(f) =>
-			f.slug === slug ||
-			f.name === slug ||
-			f.path.replace(/\\/g, '/').endsWith(`/${slug}.md`)
+		(f) => f.slug === slug || f.name === slug || f.path.replace(/\\/g, '/').endsWith(`/${slug}.md`)
 	);
 }
 
@@ -167,9 +164,7 @@ export const GET: RequestHandler = async ({ url }) => {
 				connectionType: connectionType ?? undefined,
 				metadata,
 				queryService,
-				basePath: useRelativeResolution
-					? projectRootRelativePath(cwd, file.path)
-					: undefined,
+				basePath: useRelativeResolution ? projectRootRelativePath(cwd, file.path) : undefined,
 				useRelativeResolution,
 				translations,
 				projectSettings

@@ -18,7 +18,7 @@
 <div
 	class={cn(
 		'sticky top-4 right-0 left-0 z-50 flex flex-row flex-wrap items-end gap-4 rounded-md border pt-3 pb-2 transition-all',
-		floating ? 'bg-background border-border px-4 shadow' : 'border-transparent shadow-none'
+		floating ? 'border-border bg-background px-4 shadow' : 'border-transparent shadow-none'
 	)}
 >
 	{@render children?.()}

@@ -79,7 +79,7 @@
 
 {#if loading}
 	<div class="flex items-center justify-center py-8">
-		<LoaderCircle class="text-muted-foreground h-5 w-5 animate-spin [animation-duration:1s]" />
+		<LoaderCircle class="h-5 w-5 animate-spin text-muted-foreground [animation-duration:1s]" />
 	</div>
 {:else}
 	<div class="flex flex-col gap-4">
@@ -92,7 +92,7 @@
 			{@const pctClamped = Math.min(pct, 1)}
 			<div>
 				<div class="mb-1.5 flex items-center justify-between">
-					<span class="text-foreground text-sm font-medium">{label}</span>
+					<span class="text-sm font-medium text-foreground">{label}</span>
 					<span class="flex items-center text-xs tabular-nums">
 						<span class="text-foreground">{formatValue(num, fmt)}</span>
 						<span class="text-muted-foreground">&nbsp;/&nbsp;{formatValue(den, fmt)}</span>
@@ -110,7 +110,7 @@
 							</span>
 						{:else}
 							<span
-								class="bg-foreground/10 text-foreground ml-1.5 inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium"
+								class="ml-1.5 inline-flex items-center rounded bg-foreground/10 px-1.5 py-0.5 text-xs font-medium text-foreground"
 							>
 								{Math.round(pct * 100)}%
 							</span>
@@ -118,7 +118,7 @@
 					</span>
 				</div>
 				<div class="relative">
-					<div class="bg-muted h-2 w-full overflow-hidden rounded-full">
+					<div class="h-2 w-full overflow-hidden rounded-full bg-muted">
 						{#if barColor}
 							<div
 								class="h-full rounded-full transition-all duration-300"
@@ -128,18 +128,18 @@
 							></div>
 						{:else}
 							<div
-								class="bg-foreground/70 h-full rounded-full transition-all duration-300"
+								class="h-full rounded-full bg-foreground/70 transition-all duration-300"
 								style="width: {Math.max(pctClamped * 100, 1)}%;"
 							></div>
 						{/if}
 					</div>
 					{#if thresholds}
 						<div
-							class="bg-foreground/15 pointer-events-none absolute top-0 h-full"
+							class="pointer-events-none absolute top-0 h-full bg-foreground/15"
 							style="left: {thresholds[0] * 100}%; width: 1px;"
 						></div>
 						<div
-							class="bg-foreground/15 pointer-events-none absolute top-0 h-full"
+							class="pointer-events-none absolute top-0 h-full bg-foreground/15"
 							style="left: {thresholds[1] * 100}%; width: 1px;"
 						></div>
 					{/if}

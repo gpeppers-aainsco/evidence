@@ -58,10 +58,8 @@
 	{#if filter}
 		<div class="relative mt-auto mb-3 max-w-full min-w-0 cursor-default pb-1">
 			<div
-				class={`border-input flex h-9 w-fit cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-sm shadow-xs transition-colors print:shadow-none ${
-					checked
-						? 'bg-primary/[0.03] dark:bg-input/50'
-						: 'bg-input-surface hover:bg-accent/30'
+				class={`flex h-9 w-fit cursor-pointer items-center gap-3 rounded-md border border-input px-3 py-2 text-sm shadow-xs transition-colors print:shadow-none ${
+					checked ? 'bg-primary/[0.03] dark:bg-input/50' : 'bg-input-surface hover:bg-accent/30'
 				}`}
 				onclick={(e) => {
 					// Don't toggle if clicking on the info icon
@@ -90,7 +88,7 @@
 					{id}
 					{checked}
 					onCheckedChange={handleChange}
-					class="data-[state=checked]:bg-primary pointer-events-none"
+					class="pointer-events-none data-[state=checked]:bg-primary"
 				/>
 			</div>
 		</div>

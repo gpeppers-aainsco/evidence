@@ -80,10 +80,10 @@
 
 <div class="relative mb-4">
 	<Select.Root type="single" value={selected} onValueChange={handleValueChange}>
-		<Select.Trigger class="bg-input-surface hover:bg-accent/30 relative h-9 w-full" {id}>
+		<Select.Trigger class="relative h-9 w-full bg-input-surface hover:bg-accent/30" {id}>
 			<div class="flex items-center gap-2">
 				{#if IconComponent}
-					<IconComponent class="text-muted-foreground mr-1 size-3.5 shrink-0" />
+					<IconComponent class="mr-1 size-3.5 shrink-0 text-muted-foreground" />
 				{/if}
 				<span
 					class="flex-1 text-left"

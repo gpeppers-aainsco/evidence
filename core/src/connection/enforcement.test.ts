@@ -14,7 +14,9 @@ describe('connectionErrorFor', () => {
 	});
 
 	it('returns undefined for a registered connection', () => {
-		expect(connectionErrorFor('snowflake', withConnections(['default', 'snowflake']))).toBeUndefined();
+		expect(
+			connectionErrorFor('snowflake', withConnections(['default', 'snowflake']))
+		).toBeUndefined();
 	});
 
 	it('errors for a referenced connection that is not registered', () => {

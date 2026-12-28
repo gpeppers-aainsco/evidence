@@ -16,7 +16,7 @@
 -->
 <div class="mb-2">
 	{#if title}
-		<span class="text-foreground text-sm font-bold">
+		<span class="text-sm font-bold text-foreground">
 			{title}
 			{#if info}
 				<Info text={info} link={info_link} link_title={info_link_title} className="ml-0.5" />
@@ -24,6 +24,6 @@
 		</span>
 	{/if}
 	{#if subtitle}
-		<div class="text-muted-foreground text-sm font-normal">{subtitle}</div>
+		<div class="text-sm font-normal text-muted-foreground">{subtitle}</div>
 	{/if}
 </div>

@@ -36,7 +36,7 @@
 
 <div class="group relative">
 	<Button
-		class="hover:bg-muted border-secondary/50 bg-background text-primary group-hover:border-primary/20 absolute top-2 right-2 h-8 w-8 rounded-md border bg-none opacity-0 shadow-none transition-opacity group-hover:opacity-100 {copied
+		class="absolute top-2 right-2 h-8 w-8 rounded-md border border-secondary/50 bg-background bg-none text-primary opacity-0 shadow-none transition-opacity group-hover:border-primary/20 group-hover:opacity-100 hover:bg-muted {copied
 			? 'text-green-500'
 			: ''}"
 		onclick={copyToClipboard}

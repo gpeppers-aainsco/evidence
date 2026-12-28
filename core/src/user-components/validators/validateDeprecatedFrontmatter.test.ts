@@ -8,7 +8,9 @@ const legacy = { useRelativeResolution: false } as unknown as ValidationContext;
 
 describe('validateDeprecatedFrontmatterKeys', () => {
 	it('returns [] for legacy projects (gate off) regardless of frontmatter', () => {
-		expect(validateDeprecatedFrontmatterKeys('assetId: x\nname: y\ntype: page', legacy)).toEqual([]);
+		expect(validateDeprecatedFrontmatterKeys('assetId: x\nname: y\ntype: page', legacy)).toEqual(
+			[]
+		);
 		expect(validateDeprecatedFrontmatterKeys('assetId: x', undefined)).toEqual([]);
 	});
 
@@ -26,7 +28,9 @@ describe('validateDeprecatedFrontmatterKeys', () => {
 		expect(errors).toHaveLength(1);
 		expect(errors[0].error.id).toBe('frontmatter-deprecated-assetId');
 		expect(errors[0].error.level).toBe('warning');
-		expect(errors[0].error.message).toBe('asset ID is deprecated, you can remove this from the page');
+		expect(errors[0].error.message).toBe(
+			'asset ID is deprecated, you can remove this from the page'
+		);
 		expect(errors[0].lines).toEqual([1, 1]);
 		expect(errors[0].location?.start.line).toBe(1);
 	});

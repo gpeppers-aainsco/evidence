@@ -183,7 +183,7 @@
 {:else if fs.active}
 	<!-- Fullscreen presentation: bare content, no sidebar/header chrome -->
 	<main
-		class="bg-background h-svh overflow-auto overflow-x-hidden scroll-smooth"
+		class="h-svh overflow-auto overflow-x-hidden scroll-smooth bg-background"
 		class:cursor-none={!fs.showControls}
 	>
 		{#key page.url.pathname}
@@ -204,7 +204,7 @@
 		<Sidebar.Provider initialWidthPx={data.sidebarWidthPx} class="h-svh select-none">
 			<Sidebar.Root
 				variant="sidebar"
-				class="**:data-[sidebar=sidebar]:bg-background **:data-[sidebar=sidebar]:border-0 [&>div:not([data-sidebar=sidebar])]:border-r-0"
+				class="**:data-[sidebar=sidebar]:border-0 **:data-[sidebar=sidebar]:bg-background [&>div:not([data-sidebar=sidebar])]:border-r-0"
 			>
 				<Sidebar.Header class="h-12 justify-center">
 					<a href="/" class="flex h-8 items-center gap-2 px-4 font-semibold tracking-tight">
@@ -212,21 +212,21 @@
 					</a>
 				</Sidebar.Header>
 				<Sidebar.Content
-					class="**:data-[sidebar=menu]:gap-[3px] **:data-[sidebar=menu-button]:h-7! **:data-[sidebar=menu-button]:py-1! gap-1 [&>:first-child]:pt-0"
+					class="gap-1 **:data-[sidebar=menu]:gap-[3px] **:data-[sidebar=menu-button]:h-7! **:data-[sidebar=menu-button]:py-1! [&>:first-child]:pt-0"
 				>
 					<Sidebar.Group class="text-muted-foreground">
 						<Sidebar.GroupContent>
 							<Sidebar.Menu>
 								{#if data.navItems.length === 0}
-									<p class="text-muted-foreground px-3 text-sm">No pages found</p>
+									<p class="px-3 text-sm text-muted-foreground">No pages found</p>
 								{:else}
 									<Sidebar.Group>
 										{#if data.projectName}
 											<Sidebar.MenuItem>
-												<Sidebar.MenuButton class="text-muted-foreground font-medium capitalize">
+												<Sidebar.MenuButton class="font-medium text-muted-foreground capitalize">
 													{#snippet child()}
 														<span
-															class="text-primary flex h-7 w-full items-center gap-2 overflow-hidden rounded-md px-2 py-1 text-left text-sm font-medium capitalize"
+															class="flex h-7 w-full items-center gap-2 overflow-hidden rounded-md px-2 py-1 text-left text-sm font-medium text-primary capitalize"
 														>
 															{data.projectName}
 														</span>
@@ -260,16 +260,18 @@
 												</Avatar.Root>
 												<div class="grid flex-1 text-left text-sm leading-tight">
 													<span class="truncate font-semibold">{displayName(user)}</span>
-													<span class="text-muted-foreground truncate text-xs">{user.email}</span>
+													<span class="truncate text-xs text-muted-foreground">{user.email}</span>
 												</div>
 											{:else}
 												<Avatar.Root class="h-8 w-8 rounded-lg">
-													<Avatar.Fallback class="bg-muted text-muted-foreground rounded-lg">
+													<Avatar.Fallback class="rounded-lg bg-muted text-muted-foreground">
 														<User class="size-4" />
 													</Avatar.Fallback>
 												</Avatar.Root>
 												<div class="grid flex-1 text-left text-sm leading-tight">
-													<span class="text-muted-foreground truncate font-semibold">Not logged in</span>
+													<span class="truncate font-semibold text-muted-foreground"
+														>Not logged in</span
+													>
 												</div>
 											{/if}
 											<ChevronsUpDown class="ml-auto size-4 shrink-0" />
@@ -287,14 +289,14 @@
 												</Avatar.Root>
 												<div class="grid flex-1 text-left text-sm leading-tight">
 													<span class="truncate font-semibold">{displayName(user)}</span>
-													<span class="text-muted-foreground truncate text-xs">{user.email}</span>
+													<span class="truncate text-xs text-muted-foreground">{user.email}</span>
 												</div>
 											</div>
 										</DropdownMenu.Label>
 										<DropdownMenu.Separator />
 									{:else}
-										<DropdownMenu.Label class="text-muted-foreground text-xs font-normal">
-											To log in, run <code class="bg-muted rounded px-1">evidence login</code>
+										<DropdownMenu.Label class="text-xs font-normal text-muted-foreground">
+											To log in, run <code class="rounded bg-muted px-1">evidence login</code>
 										</DropdownMenu.Label>
 										<DropdownMenu.Separator />
 									{/if}
@@ -317,7 +319,7 @@
 
 									{#if data.organizations && data.organizations.length > 1}
 										<DropdownMenu.Separator />
-										<DropdownMenu.Label class="text-muted-foreground text-xs font-normal"
+										<DropdownMenu.Label class="text-xs font-normal text-muted-foreground"
 											>Organizations</DropdownMenu.Label
 										>
 										{#each [...data.organizations].sort( (a, b) => a.name.localeCompare(b.name) ) as org (org.id)}
@@ -345,7 +347,7 @@
 			</Sidebar.Root>
 			<Sidebar.Inset class="flex flex-col">
 				<header
-					class="bg-background/80 sticky top-0 z-50 flex h-12 w-full items-center justify-between gap-2 border-b pr-2 backdrop-blur-lg print:hidden"
+					class="sticky top-0 z-50 flex h-12 w-full items-center justify-between gap-2 border-b bg-background/80 pr-2 backdrop-blur-lg print:hidden"
 				>
 					<div class="flex items-center gap-2 px-4">
 						<Sidebar.Trigger class="-ml-1" />

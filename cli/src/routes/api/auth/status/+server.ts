@@ -12,7 +12,7 @@ export const GET: RequestHandler = async () => {
 	const credentials = await loadCredentials();
 
 	return json({
-		authenticated: !!(credentials?.organizationId),
+		authenticated: !!credentials?.organizationId,
 		organizationId: credentials?.organizationId ?? null,
 		user: credentials?.user ?? null
 	});

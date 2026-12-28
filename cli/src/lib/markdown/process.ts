@@ -25,7 +25,12 @@ import {
 	process as coreProcess,
 	transform as uiTransform
 } from '@evidence/core/user-components/Renderer/MarkdocProcessor/process-markdoc';
-import { dialectFor, defaultDialect, type SqlDialect, type WarehouseType } from '@evidence/core/sql-dialect';
+import {
+	dialectFor,
+	defaultDialect,
+	type SqlDialect,
+	type WarehouseType
+} from '@evidence/core/sql-dialect';
 import { withTimeout } from '$lib/timeout';
 import type { ResolvedProjectSettings } from '$lib/server/project-settings.server';
 
@@ -108,11 +113,11 @@ export async function process(markdown: string, options: ProcessOptions = {}): P
 
 	// Validators run before transform registers inline queries, so register
 	// page-level ones up front — else same-page queries read as missing tables.
-	const { ast: preAst, referencedDataSources, definedInlineQueries } = preRegisterInlineQueries(
-		markdown,
-		inlineQueries,
-		dialect
-	);
+	const {
+		ast: preAst,
+		referencedDataSources,
+		definedInlineQueries
+	} = preRegisterInlineQueries(markdown, inlineQueries, dialect);
 	// Same ordering problem for filters: introspection interpolates `{{filter_id}}`
 	// references, so the page's filter components must exist (with empty values)
 	// before any warehouse round-trip — else every reference is "Missing filter ID".
@@ -237,10 +242,7 @@ function parsePartials(
 ): Record<string, Node> | undefined {
 	if (!partials) return undefined;
 	return Object.fromEntries(
-		Object.entries(partials).map(([name, content]) => [
-			name,
-			preRegisterParse(content, dialect)
-		])
+		Object.entries(partials).map(([name, content]) => [name, preRegisterParse(content, dialect)])
 	);
 }
 

@@ -21,13 +21,13 @@ The Filter class and all input components live in `core`, which must not import 
 
 ## Rendering contexts
 
-| Context | Purpose | Filter URL reads? | Filter URL writes? |
-|---------|---------|-------------------|-------------------|
-| Editor | Markdown editor with live preview | Yes | Yes — same as published/preview |
-| Published | End-user views shared reports | Yes | Yes — URL reflects user's filter choices |
-| Embedded | Same as published, in an iframe | Yes | Yes |
-| Preview | Developer preview of unpublished pages | Yes | Yes |
-| Server (SSR) | Server-side rendering for initial page load | Yes | No — no browser |
+| Context      | Purpose                                     | Filter URL reads? | Filter URL writes?                       |
+| ------------ | ------------------------------------------- | ----------------- | ---------------------------------------- |
+| Editor       | Markdown editor with live preview           | Yes               | Yes — same as published/preview          |
+| Published    | End-user views shared reports               | Yes               | Yes — URL reflects user's filter choices |
+| Embedded     | Same as published, in an iframe             | Yes               | Yes                                      |
+| Preview      | Developer preview of unpublished pages      | Yes               | Yes                                      |
+| Server (SSR) | Server-side rendering for initial page load | Yes               | No — no browser                          |
 
 ---
 
@@ -44,7 +44,7 @@ The Filter class and all input components live in `core`, which must not import 
    - `filter.setDefault(x)` — for programmatic defaults. Updates reactive state ONLY. Never writes to URL.
    - `filter.normalize(x)` — for a value the component had to correct (constrained to its rules). Writes to URL only if the filter's param is already there, so a corrected URL value stays in sync and a corrected default stays out.
 
-5. **Re-asserting the current value never writes the URL.** The setter compares the serialized new value with a snapshot of the last serialized value it (or `setDefault`) stored and skips the URL write when they match. Components routinely echo state back through the setter (`bind:value` sync, effects that mirror local state into the filter); when that state came from a default, the echo must not promote it to a URL param — otherwise [cross-page persistence](#cross-page-filter-persistence) carries the default to every other page as if the user had chosen it. The comparison is against a *snapshot*, not a re-serialization of the stored value: components mutate that object in place (chip operator toggles, `addFilter`'s `push`) before re-assigning it, so re-serializing it would already contain the edit and the write would be skipped.
+5. **Re-asserting the current value never writes the URL.** The setter compares the serialized new value with a snapshot of the last serialized value it (or `setDefault`) stored and skips the URL write when they match. Components routinely echo state back through the setter (`bind:value` sync, effects that mirror local state into the filter); when that state came from a default, the echo must not promote it to a URL param — otherwise [cross-page persistence](#cross-page-filter-persistence) carries the default to every other page as if the user had chosen it. The comparison is against a _snapshot_, not a re-serialization of the stored value: components mutate that object in place (chip operator toggles, `addFilter`'s `push`) before re-assigning it, so re-serializing it would already contain the edit and the write would be skipped.
 
 ---
 
@@ -54,69 +54,73 @@ The Filter class and all input components live in `core`, which must not import 
 
 ```typescript
 export abstract class Filter<Value = any> {
-    #value: Value | undefined = $state(undefined);  // Svelte 5 reactive state
-    #isInitializing = true;  // Guards URL writes during construction
+	#value: Value | undefined = $state(undefined); // Svelte 5 reactive state
+	#isInitializing = true; // Guards URL writes during construction
 
-    constructor(
-        readonly id: string,
-        readonly userComponentName: string,
-        private readonly opts: FilterOpts<Value>,
-        private readonly deps: FilterDeps
-    ) {
-        // Priority 1: URL param
-        if (!opts.dontUseQueryParam) {
-            const raw = extract(this.deps.url)?.searchParams.get(this.id);
-            if (raw) {                          // ⚠️ Truthiness check — see "Falsy Values" section
-                this.value = this.opts.deserialize(raw);
-            } else if (opts.initialValue) {     // ⚠️ Truthiness check — drops false, 0, ""
-                // Priority 2: hardcoded initial_value
-                this.value = opts.initialValue;
-            }
-        } else if (opts.initialValue) {         // ⚠️ Same truthiness issue
-            this.value = opts.initialValue;
-        }
-        // If neither, value stays undefined (Priority 4)
+	constructor(
+		readonly id: string,
+		readonly userComponentName: string,
+		private readonly opts: FilterOpts<Value>,
+		private readonly deps: FilterDeps
+	) {
+		// Priority 1: URL param
+		if (!opts.dontUseQueryParam) {
+			const raw = extract(this.deps.url)?.searchParams.get(this.id);
+			if (raw) {
+				// ⚠️ Truthiness check — see "Falsy Values" section
+				this.value = this.opts.deserialize(raw);
+			} else if (opts.initialValue) {
+				// ⚠️ Truthiness check — drops false, 0, ""
+				// Priority 2: hardcoded initial_value
+				this.value = opts.initialValue;
+			}
+		} else if (opts.initialValue) {
+			// ⚠️ Same truthiness issue
+			this.value = opts.initialValue;
+		}
+		// If neither, value stays undefined (Priority 4)
 
-        this.#isInitializing = false;
-    }
+		this.#isInitializing = false;
+	}
 
-    get value() {
-        return this.#value;
-    }
+	get value() {
+		return this.#value;
+	}
 
-    set value(newValue: Value | undefined) {
-        this.#value = newValue;  // Step 1: update reactive state
+	set value(newValue: Value | undefined) {
+		this.#value = newValue; // Step 1: update reactive state
 
-        if (this.opts.dontUseQueryParam) return;       // Step 2: opt-out flag
-        if (!this.deps.updateUrl) return;              // Step 3: no write capability (editor, server)
+		if (this.opts.dontUseQueryParam) return; // Step 2: opt-out flag
+		if (!this.deps.updateUrl) return; // Step 3: no write capability (editor, server)
 
-        const serialized = this.opts.serialize(newValue);
-        const changed = serialized !== this.#lastSerialized;
-        this.#lastSerialized = serialized;             // Step 4: snapshot — see Core Principle 5
-        if (this.#isInitializing || !changed) return;  // Step 5: block during construction / no-op write
+		const serialized = this.opts.serialize(newValue);
+		const changed = serialized !== this.#lastSerialized;
+		this.#lastSerialized = serialized; // Step 4: snapshot — see Core Principle 5
+		if (this.#isInitializing || !changed) return; // Step 5: block during construction / no-op write
 
-        const currentUrl = extract(this.deps.url);
-        if (currentUrl) {
-            const url = new URL(currentUrl);           // Step 6: copy (never mutate original)
-            if (serialized) {                          // ⚠️ Truthiness check — see "Falsy Values"
-                url.searchParams.set(this.id, serialized);  // Step 7: set param
-            } else {
-                url.searchParams.delete(this.id);
-            }
-            this.deps.updateUrl(url);                  // Step 8: write to browser URL
-        }
-    }
+		const currentUrl = extract(this.deps.url);
+		if (currentUrl) {
+			const url = new URL(currentUrl); // Step 6: copy (never mutate original)
+			if (serialized) {
+				// ⚠️ Truthiness check — see "Falsy Values"
+				url.searchParams.set(this.id, serialized); // Step 7: set param
+			} else {
+				url.searchParams.delete(this.id);
+			}
+			this.deps.updateUrl(url); // Step 8: write to browser URL
+		}
+	}
 
-    setDefault(newValue: Value | undefined) {
-        this.#value = newValue;  // Updates reactive state only. No URL write. Ever.
-        this.#lastSerialized = untrack(() => this.opts.serialize(newValue));  // so an echo of it is a no-op
-    }
+	setDefault(newValue: Value | undefined) {
+		this.#value = newValue; // Updates reactive state only. No URL write. Ever.
+		this.#lastSerialized = untrack(() => this.opts.serialize(newValue)); // so an echo of it is a no-op
+	}
 
-    normalize(newValue: Value | undefined) {
-        // URL param present ⇒ the value came from the URL, so keep the URL in sync with the correction
-        if (extract(this.deps.url)?.searchParams.has(this.id)) this.value = newValue;
-        else this.setDefault(newValue);
-    }
+	normalize(newValue: Value | undefined) {
+		// URL param present ⇒ the value came from the URL, so keep the URL in sync with the correction
+		if (extract(this.deps.url)?.searchParams.has(this.id)) this.value = newValue;
+		else this.setDefault(newValue);
+	}
 }
 ```
 
@@ -124,17 +128,17 @@ export abstract class Filter<Value = any> {
 
 ```typescript
 export type FilterDeps = {
-    url: MaybeGetter<URL> | undefined;
-    updateUrl: ((url: URL) => void) | undefined;
-    projectSettings: MaybeGetter<ProjectSettings> | undefined;
+	url: MaybeGetter<URL> | undefined;
+	updateUrl: ((url: URL) => void) | undefined;
+	projectSettings: MaybeGetter<ProjectSettings> | undefined;
 };
 ```
 
-| Dependency | What it does | Who provides it |
-|---|---|---|
-| `url` | Getter function returning the current URL. Used to read search params on construction and when building updated URLs. | Route `+page.svelte` passes `() => browser ? new URL(window.location.href) : page.url` |
-| `updateUrl` | Callback to update the browser URL bar. Called only by the setter, only after construction, only for user interactions. | Route `+page.svelte` passes a `window.history.replaceState` wrapper. `undefined` in server context only. |
-| `projectSettings` | Access to project-level settings like default date range. | Context from parent layout. |
+| Dependency        | What it does                                                                                                            | Who provides it                                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `url`             | Getter function returning the current URL. Used to read search params on construction and when building updated URLs.   | Route `+page.svelte` passes `() => browser ? new URL(window.location.href) : page.url`                   |
+| `updateUrl`       | Callback to update the browser URL bar. Called only by the setter, only after construction, only for user interactions. | Route `+page.svelte` passes a `window.history.replaceState` wrapper. `undefined` in server context only. |
+| `projectSettings` | Access to project-level settings like default date range.                                                               | Context from parent layout.                                                                              |
 
 > **Critical invariant: reads and writes must use the same URL source.**
 > `updateUrl` writes to the browser's native URL via `window.history.replaceState`. This does NOT update SvelteKit's `page.url`. Therefore `url` must read from `window.location.href` (the same source), not `page.url`. If `url` reads `page.url`, filters clobber each other's params — filter B reads a stale URL that doesn't contain filter A's param, and overwrites it.
@@ -145,12 +149,12 @@ export type FilterDeps = {
 
 When a filter is initialized, values are resolved in this order:
 
-| Priority | Source | Where set | Example | Writes to URL? |
-|----------|--------|-----------|---------|----------------|
-| 1 (highest) | URL search param | Filter constructor | `?category=Electronics` | No (during init) |
-| 2 | `initial_value` prop | Filter constructor | `{% dropdown initial_value="Option 1" %}` | No (during init) |
-| 3 | Data-driven default | Component `$effect` after data loads | `select_first` picks first query result | No (`setDefault`) |
-| 4 (lowest) | `undefined` | Default state | No data, no prop, no URL | N/A |
+| Priority    | Source               | Where set                            | Example                                   | Writes to URL?    |
+| ----------- | -------------------- | ------------------------------------ | ----------------------------------------- | ----------------- |
+| 1 (highest) | URL search param     | Filter constructor                   | `?category=Electronics`                   | No (during init)  |
+| 2           | `initial_value` prop | Filter constructor                   | `{% dropdown initial_value="Option 1" %}` | No (during init)  |
+| 3           | Data-driven default  | Component `$effect` after data loads | `select_first` picks first query result   | No (`setDefault`) |
+| 4 (lowest)  | `undefined`          | Default state                        | No data, no prop, no URL                  | N/A               |
 
 A URL param always wins. If the URL has `?category=Electronics`, that value is used regardless of `initial_value` or `select_first`. This is by design — the URL represents a user's explicit choice (e.g., from a shared link).
 
@@ -162,10 +166,13 @@ A URL param always wins. If the URL has `?category=Electronics`, that value is u
 
 ```typescript
 // Editor route
-createPageFiltersContext({}, {
-    url: () => (browser ? new URL(window.location.href) : page.url),
-    updateUrl: (url) => window.history.replaceState(window.history.state, '', url.toString())
-});
+createPageFiltersContext(
+	{},
+	{
+		url: () => (browser ? new URL(window.location.href) : page.url),
+		updateUrl: (url) => window.history.replaceState(window.history.state, '', url.toString())
+	}
+);
 ```
 
 The editor uses the same URL sync pattern as published/preview/embedded. Filter values are persisted to the URL so that PDF generation (which reads filter params from the URL) can produce filtered output matching the editor's current state.
@@ -175,8 +182,8 @@ The editor uses the same URL sync pattern as published/preview/embedded. Filter 
 ```typescript
 // Published route (and preview, embedded)
 createPageFiltersContext(data.serializedFilters, {
-    url: () => (browser ? new URL(window.location.href) : page.url),
-    updateUrl: (url) => window.history.replaceState(window.history.state, '', url.toString())
+	url: () => (browser ? new URL(window.location.href) : page.url),
+	updateUrl: (url) => window.history.replaceState(window.history.state, '', url.toString())
 });
 ```
 
@@ -204,12 +211,14 @@ Each input component follows the same general pattern with variations. Below, ev
 The simplest case. No programmatic default. Value starts as `undefined` and only gets set when the user types.
 
 #### Scenario: Fresh page load, no URL param
+
 ```
 1. Filter constructed → no URL param, no initialValue → value = undefined
 2. Component renders empty input field
 ```
 
 #### Scenario: User types "hello"
+
 ```
 1. Svelte bind:value setter fires with "hello"
 2. → filter.value = "hello"
@@ -218,6 +227,7 @@ The simplest case. No programmatic default. Value starts as `undefined` and only
 ```
 
 #### Scenario: Page loads with URL param `?id=hello`
+
 ```
 1. Filter constructed → reads "hello" from URL → deserializes → value = "hello"
 2. Component renders with "hello" pre-filled
@@ -233,6 +243,7 @@ The simplest case. No programmatic default. Value starts as `undefined` and only
 The author specifies a default value in markup: `{% toggle id="show_details" initial_value=true %}`.
 
 #### Scenario: Fresh page load, no URL param, `initial_value=true`
+
 ```
 1. Filter constructed:
    - No URL param found
@@ -245,6 +256,7 @@ The author specifies a default value in markup: `{% toggle id="show_details" ini
 ```
 
 #### Scenario: Fresh page load, no URL param, `initial_value=false`
+
 ```
 1. Filter constructed:
    - No URL param found
@@ -263,6 +275,7 @@ constructor. See "Falsy Values" section for implications.
 ```
 
 #### Scenario: User clicks toggle to "off"
+
 ```
 1. handleChange(false) called
 2. → filter.value = false
@@ -271,6 +284,7 @@ constructor. See "Falsy Values" section for implications.
 ```
 
 #### Scenario: Page loads with URL param `?show_details=false`, `initial_value=true`
+
 ```
 1. Filter constructed:
    - URL param "false" found → if (raw) → "false" is truthy ✓
@@ -282,6 +296,7 @@ constructor. See "Falsy Values" section for implications.
 ```
 
 #### Scenario: No `initial_value` provided, no URL param
+
 ```
 1. Filter constructed → value = undefined
 2. $effect runs: filter.value === undefined → filter.setDefault(false)
@@ -300,13 +315,14 @@ The `$effect` acts as a safety net for when no initialValue is provided. It uses
 These components can auto-select the first option from queried data. The key difference from Pattern B is that the default value is not known at construction time — it requires an async data fetch.
 
 #### Scenario: Fresh page load, `select_first=true`, no URL param
+
 ```
 1. Filter constructed → no URL param, no initialValue → value = undefined
 2. Component mounts and fires data query for options
 3. Options arrive: ["Electronics", "Clothing", "Home"]
 4. $effect evaluates:
    - selectFirst = true ✓
-   - filter exists ✓  
+   - filter exists ✓
    - options.length > 0 ✓
    - !filter.value = true (undefined is falsy) ✓
    → filter.setDefault("Electronics")
@@ -316,6 +332,7 @@ These components can auto-select the first option from queried data. The key dif
 ```
 
 #### Scenario: User selects "Clothing"
+
 ```
 1. Dropdown's bind:value setter fires with "Clothing"
 2. → filter.value = "Clothing"
@@ -324,6 +341,7 @@ These components can auto-select the first option from queried data. The key dif
 ```
 
 #### Scenario: Page loads with URL param `?category=Home`, `select_first=true`
+
 ```
 1. Filter constructed → reads "Home" from URL → value = "Home"
 2. Options load: ["Electronics", "Clothing", "Home"]
@@ -335,6 +353,7 @@ These components can auto-select the first option from queried data. The key dif
 ```
 
 #### Scenario: User clears dropdown when `select_first=true`
+
 ```
 1. handleClear fires → filter.value = "" → setter: serializes to undefined → URL param deleted
 2. $effect re-evaluates:
@@ -348,6 +367,7 @@ These components can auto-select the first option from queried data. The key dif
 ```
 
 #### Scenario: `initial_value="Clothing"` AND `select_first=true`, no URL param
+
 ```
 1. Filter constructed → no URL param → opts.initialValue = "Clothing" → value = "Clothing"
 2. Options load
@@ -356,6 +376,7 @@ These components can auto-select the first option from queried data. The key dif
 ```
 
 #### InputTabs specificity
+
 InputTabs is identical to Dropdown except `select_first` defaults to `true` (not `false`). This means InputTabs always auto-selects the first tab unless the user has a URL param or `initial_value` is set.
 
 ---
@@ -369,6 +390,7 @@ These compute a default value from queried data — the slider needs min/max fro
 #### Slider
 
 ##### Scenario: Fresh page load, `data="orders"` `value_column="total"`, no URL param
+
 ```
 1. Filter constructed → value = undefined
 2. Component mounts, fires query: SELECT MIN(total), MAX(total) FROM orders
@@ -384,6 +406,7 @@ These compute a default value from queried data — the slider needs min/max fro
 ```
 
 ##### Scenario: User drags slider to 300
+
 ```
 1. Slider UI fires bind:value setter with 300
 2. Setter: clamped = max(150.9, min(5000, 300)) = 300
@@ -394,6 +417,7 @@ These compute a default value from queried data — the slider needs min/max fro
 ```
 
 ##### Scenario: Page loads with URL param `?slide=250`
+
 ```
 1. Filter constructed → reads "250" → deserializes → value = 250
 2. Query completes → min=150.9, max=5000
@@ -402,6 +426,7 @@ These compute a default value from queried data — the slider needs min/max fro
 ```
 
 ##### Scenario: Page loads with out-of-range URL param `?slide=9999`
+
 ```
 1. Filter constructed → value = 9999
 2. Query completes → min=150.9, max=5000
@@ -422,19 +447,21 @@ Without a guard, this echo would call `filter.value = 150.9` → trigger `update
 
 ```typescript
 (newValue: number) => {
-    const clamped = Math.max(min, Math.min(max, newValue));
-    if (filter.value === clamped) return;  // value unchanged → skip (prevents echo)
-    filter.value = clamped;                // value changed → user dragged → write URL
+	const clamped = Math.max(min, Math.min(max, newValue));
+	if (filter.value === clamped) return; // value unchanged → skip (prevents echo)
+	filter.value = clamped; // value changed → user dragged → write URL
 }
 ```
 
 This guard is safe because:
+
 - For real user drags, the new value will differ from current → guard passes → URL writes ✅
 - For the echo, the value matches current → guard blocks → no URL write ✅
 
 #### RangeCalendar
 
 ##### Scenario: Fresh page load, no `default_range` specified, no URL param
+
 ```
 1. Filter constructed → value = undefined
 2. $effect determines default preset:
@@ -446,6 +473,7 @@ This guard is safe because:
 ```
 
 ##### Scenario: Fresh page load, `default_range="last 30 days"`, no URL param
+
 ```
 1. Filter constructed → value = undefined
 2. $effect finds the "last 30 days" preset → filter.setDefault({ range: 'last 30 days' })
@@ -454,6 +482,7 @@ This guard is safe because:
 ```
 
 ##### Scenario: User selects "Last 7 Days" preset
+
 ```
 1. handlePresetSelect fires → filter.value = { range: 'last 7 days' }
 2. → setter: updateUrl called
@@ -461,6 +490,7 @@ This guard is safe because:
 ```
 
 ##### Scenario: Page loads with URL param
+
 ```
 1. Filter constructed → reads and deserializes URL param → value = { range: 'last 7 days' }
 2. $effect: filter value exists → setDefault skipped. URL wins.
@@ -475,9 +505,10 @@ RangeCalendar does NOT have the bind:value echo problem — it uses explicit eve
 
 **Components**: TableFilter
 
-TableFilter keeps its own reactive `filterState` (the chips UI edits this directly) and mirrors it into the page filter with an `$effect`. That mirror is the hazard: it runs for *every* `filterState` change, including the one that loads the author's `initial_values`, and it cannot tell a user edit from the initial load.
+TableFilter keeps its own reactive `filterState` (the chips UI edits this directly) and mirrors it into the page filter with an `$effect`. That mirror is the hazard: it runs for _every_ `filterState` change, including the one that loads the author's `initial_values`, and it cannot tell a user edit from the initial load.
 
 ##### Scenario: Fresh page load, `initial_values={category="Groceries"}`, no URL param
+
 ```
 1. TableFilterFilter constructor builds the initial FilterState from initial_values → value set (no URL write, #isInitializing)
 2. Adoption $effect copies filter.value into filterState (constrained to single/multi rules) and mirrors it back with filter.normalize(...) → no URL param present → setDefault path, no URL write
@@ -487,6 +518,7 @@ TableFilter keeps its own reactive `filterState` (the chips UI edits this direct
 ```
 
 ##### Scenario: URL carries `["East","West"]` for a `single_select` column
+
 ```
 1. Constructor deserializes the URL value → snapshot = ["East","West"]
 2. Adoption $effect constrains to ["East"] and calls filter.normalize(...) → URL param present → filter.value = … → serialized differs → URL rewritten to ["East"]
@@ -494,6 +526,7 @@ TableFilter keeps its own reactive `filterState` (the chips UI edits this direct
 ```
 
 ##### Scenario: User toggles the chip operator ("is" → "is not")
+
 ```
 1. toggleCondition sets condition.operator in place on the object filterState — and the filter's stored value — share
 2. Sync $effect re-runs (the setter's serialize reads deep state) → filter.value = { …same object… }
@@ -501,19 +534,21 @@ TableFilter keeps its own reactive `filterState` (the chips UI edits this direct
 ```
 
 ##### Scenario: User removes the "Groceries" chip
+
 ```
 1. removeFilter mutates filterState.filters → []
 2. Sync $effect → filter.value = undefined → serialized differs → URL param deleted (was never there)
 ```
 
 ##### Scenario: `initial_values` for two columns, user removes one chip
+
 ```
 1. Load as above; URL clean
 2. removeFilter → filterState.filters has one entry
 3. Sync $effect → filter.value = { filters: [one] } → serialized differs → URL written with the remaining filter
 ```
 
-This pattern used to write the URL in step 2 *and* step 3 (both used `filter.value =`), which put the author's default into the URL on every page load. Cross-page persistence then carried it to pages whose `table_filter` shared the id, filtering them against a column/value that didn't apply and blanking them out. The no-op guard covers step 3; step 2 uses `normalize()` so a default stays out of the URL while a URL value that constraining changed is written back in its corrected form.
+This pattern used to write the URL in step 2 _and_ step 3 (both used `filter.value =`), which put the author's default into the URL on every page load. Cross-page persistence then carried it to pages whose `table_filter` shared the id, filtering them against a column/value that didn't apply and blanking them out. The no-op guard covers step 3; step 2 uses `normalize()` so a default stays out of the URL while a URL value that constraining changed is written back in its corrected form.
 
 ---
 
@@ -527,13 +562,13 @@ The constructor checks `if (opts.initialValue)` to decide whether to apply the `
 
 **Impact**:
 
-| Value type | `initial_value` | `if (opts.initialValue)` | Constructor sets it? | Where it gets set instead |
-|---|---|---|---|---|
-| Toggle | `true` | truthy ✓ | Yes, in constructor | — |
-| Toggle | `false` | **falsy ✗** | **No** | $effect fallback: `setDefault(false)` |
-| Slider | `0` | **falsy ✗** | **No** | $effect: `setDefault(min)` — may differ from 0! |
-| Dropdown | `""` | **falsy ✗** | **No** | undefined (no $effect for empty string) |
-| Dropdown | `"Option 1"` | truthy ✓ | Yes, in constructor | — |
+| Value type | `initial_value` | `if (opts.initialValue)` | Constructor sets it? | Where it gets set instead                       |
+| ---------- | --------------- | ------------------------ | -------------------- | ----------------------------------------------- |
+| Toggle     | `true`          | truthy ✓                 | Yes, in constructor  | —                                               |
+| Toggle     | `false`         | **falsy ✗**              | **No**               | $effect fallback: `setDefault(false)`           |
+| Slider     | `0`             | **falsy ✗**              | **No**               | $effect: `setDefault(min)` — may differ from 0! |
+| Dropdown   | `""`            | **falsy ✗**              | **No**               | undefined (no $effect for empty string)         |
+| Dropdown   | `"Option 1"`    | truthy ✓                 | Yes, in constructor  | —                                               |
 
 For toggle, this is cosmetically wrong but functionally correct — the `$effect` sets the same value. For slider with `initial_value=0`, this is a real bug: the $effect would use `min` (computed from data) instead of `0`, potentially ignoring the author's explicit intent.
 
@@ -549,14 +584,14 @@ For toggle, this is cosmetically wrong but functionally correct — the `$effect
 
 After `serialize(value)`, the result is checked with `if (serialized)`. The serialize functions for each component:
 
-| Component | Value | Serialized output | Truthy? | Correct? |
-|---|---|---|---|---|
-| Toggle | `false` | `"false"` | ✓ truthy | ✅ written to URL |
-| Toggle | `true` | `"true"` | ✓ truthy | ✅ written to URL |
-| Slider | `0` | `"0"` | ✓ truthy | ✅ written to URL |
-| Slider | `150.9` | `"150.9"` | ✓ truthy | ✅ written to URL |
-| Dropdown | `""` | `undefined` | falsy | ✅ param deleted (correct: empty = cleared) |
-| Dropdown | `"Option"` | `"Option"` | ✓ truthy | ✅ written to URL |
+| Component | Value      | Serialized output | Truthy?  | Correct?                                    |
+| --------- | ---------- | ----------------- | -------- | ------------------------------------------- |
+| Toggle    | `false`    | `"false"`         | ✓ truthy | ✅ written to URL                           |
+| Toggle    | `true`     | `"true"`          | ✓ truthy | ✅ written to URL                           |
+| Slider    | `0`        | `"0"`             | ✓ truthy | ✅ written to URL                           |
+| Slider    | `150.9`    | `"150.9"`         | ✓ truthy | ✅ written to URL                           |
+| Dropdown  | `""`       | `undefined`       | falsy    | ✅ param deleted (correct: empty = cleared) |
+| Dropdown  | `"Option"` | `"Option"`        | ✓ truthy | ✅ written to URL                           |
 
 **Serialization round-trips are currently safe.** All serialize functions return either `undefined` (for "no value") or a non-empty string. The truthiness check on serialized output works correctly because no meaningful value serializes to the empty string `""`.
 
@@ -564,11 +599,11 @@ After `serialize(value)`, the result is checked with `if (serialized)`. The seri
 
 Different components use different guards for their data-driven defaults:
 
-| Component | Guard | Would `0` or `false` trigger re-default? |
-|---|---|---|
-| Dropdown select_first | `!filter.value` | Yes — `!""` is true, `!"0"` is false |
-| Slider | `filter.value === undefined \|\| filter.value === null` | No — `0` would not match |
-| Toggle | `filter.value === undefined` | No — `false` would not match |
+| Component             | Guard                                                   | Would `0` or `false` trigger re-default? |
+| --------------------- | ------------------------------------------------------- | ---------------------------------------- |
+| Dropdown select_first | `!filter.value`                                         | Yes — `!""` is true, `!"0"` is false     |
+| Slider                | `filter.value === undefined \|\| filter.value === null` | No — `0` would not match                 |
+| Toggle                | `filter.value === undefined`                            | No — `false` would not match             |
 
 The dropdown's `!filter.value` guard is currently safe because dropdown values are always strings, and all valid option strings are non-empty. If dropdown options were ever numeric (value `0`), or if the component type changed, this could break.
 
@@ -580,20 +615,21 @@ The dropdown's `!filter.value` guard is currently safe because dropdown values a
 
 ### What "clear" does per component
 
-| Component | Clear mechanism | Value after clear | URL param | What happens next |
-|---|---|---|---|---|
-| Dropdown (single) | Clear button | `""` | Deleted | If `select_first=true`, $effect re-fires → snaps back to first option |
-| Dropdown (multiple) | Clear button | `[]` | Deleted | If `select_first=true`, same snap-back via `!filter.value` (empty array is truthy, but `array.length === 0` check would be needed) |
-| Slider | No clear UI | N/A | N/A | Cannot be cleared — always has a value after data loads |
-| Toggle | Click | Toggles between true/false | Written | Cannot be "cleared" — only toggled |
-| TextInput | Select all + delete | `""` | Deleted | Stays empty |
-| RangeCalendar | No clear UI | N/A | N/A | Can only switch between presets, not clear |
-| ButtonGroup | Clear button | `""` | Deleted | If `select_first=true`, same snap-back as dropdown |
-| InputTabs | No clear UI | N/A | N/A | `select_first` defaults to true; no clear mechanism |
+| Component           | Clear mechanism     | Value after clear          | URL param | What happens next                                                                                                                  |
+| ------------------- | ------------------- | -------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Dropdown (single)   | Clear button        | `""`                       | Deleted   | If `select_first=true`, $effect re-fires → snaps back to first option                                                              |
+| Dropdown (multiple) | Clear button        | `[]`                       | Deleted   | If `select_first=true`, same snap-back via `!filter.value` (empty array is truthy, but `array.length === 0` check would be needed) |
+| Slider              | No clear UI         | N/A                        | N/A       | Cannot be cleared — always has a value after data loads                                                                            |
+| Toggle              | Click               | Toggles between true/false | Written   | Cannot be "cleared" — only toggled                                                                                                 |
+| TextInput           | Select all + delete | `""`                       | Deleted   | Stays empty                                                                                                                        |
+| RangeCalendar       | No clear UI         | N/A                        | N/A       | Can only switch between presets, not clear                                                                                         |
+| ButtonGroup         | Clear button        | `""`                       | Deleted   | If `select_first=true`, same snap-back as dropdown                                                                                 |
+| InputTabs           | No clear UI         | N/A                        | N/A       | `select_first` defaults to true; no clear mechanism                                                                                |
 
 ### The fundamental problem
 
 When `select_first=true`, "clear" and "no value yet" are indistinguishable:
+
 - User clears → `filter.value = ""` → falsy
 - Filter just constructed, no data yet → `filter.value = undefined` → falsy
 - Both pass the `!filter.value` guard → both trigger `setDefault`
@@ -609,6 +645,7 @@ When `select_first=true`, "clear" and "no value yet" are indistinguishable:
 ### What the server renders
 
 During SSR, the server constructs filters and renders the initial HTML. The server:
+
 - **CAN** read URL params (from the request URL) and set filter values from them
 - **CAN** apply `initial_value` props that pass the truthiness check
 - **CANNOT** run `$effect`s (Svelte effects are client-only)
@@ -618,12 +655,12 @@ During SSR, the server constructs filters and renders the initial HTML. The serv
 
 This means data-driven defaults (select_first, slider min/max, calendar presets) are never available during SSR. The server renders the component in its "empty/loading" state, and the client fills in defaults after data queries complete.
 
-| Step | Where | What renders |
-|---|---|---|
-| 1. SSR | Server | Filter value = `undefined` (for data-driven defaults). Component shows placeholder/skeleton. |
-| 2. Hydration | Client | Svelte hydrates — same state as SSR. No mismatch. |
-| 3. $effect runs | Client | Data queries fire. `loading = true`. Component shows loading state. |
-| 4. Data arrives | Client | $effect → `setDefault(value)`. Component updates to show selected value. |
+| Step            | Where  | What renders                                                                                 |
+| --------------- | ------ | -------------------------------------------------------------------------------------------- |
+| 1. SSR          | Server | Filter value = `undefined` (for data-driven defaults). Component shows placeholder/skeleton. |
+| 2. Hydration    | Client | Svelte hydrates — same state as SSR. No mismatch.                                            |
+| 3. $effect runs | Client | Data queries fire. `loading = true`. Component shows loading state.                          |
+| 4. Data arrives | Client | $effect → `setDefault(value)`. Component updates to show selected value.                     |
 
 **Visual impact**: There is a visible transition from "empty/loading" → "populated" on every page load for data-driven defaults. This is inherent to the architecture — the data is not available during SSR.
 
@@ -632,6 +669,7 @@ For filters with `initial_value=true` (truthy values), the server renders the co
 ### True hydration mismatches
 
 A Svelte hydration mismatch occurs when the server-rendered HTML structurally differs from what the client produces on first render. Our system avoids this because:
+
 - Constructor output is deterministic given the same URL (server and client read the same URL)
 - $effects don't run during SSR, so they can't create a divergence
 - The initial render (pre-$effect) is the same on both sides
@@ -648,7 +686,7 @@ All three consumer layouts (published, preview, embedded) wrap their page childr
 
 ```svelte
 {#key JSON.stringify(page.data)}
-    {@render children()}
+	{@render children()}
 {/key}
 ```
 
@@ -675,6 +713,7 @@ This distinction only manifests in **production builds**. In development mode, S
 ### Concrete impact
 
 When the `{#key}` fires during a slider drag:
+
 1. User starts dragging → setter fires → `replaceState` called → `{#key}` re-fires
 2. Entire page component tree is destroyed (including the slider)
 3. Page re-mounts from scratch: new Filter constructed, new query fired, slider back at default
@@ -702,12 +741,12 @@ For links rendered inside Markdoc content (markdown `[links](href)` and table di
 
 **Implementation**: `mergeCurrentSearchParams()` in `transform-internal-link.ts`, called from `Link.svelte` and `Table.svelte` onclick handlers.
 
-| Component | What it does | File |
-|---|---|---|
-| `mergeCurrentSearchParams()` | Merges current URL params into target href | `transform-internal-link.ts` |
-| `Link.svelte` onclick | Calls merge before SvelteKit's router navigates | `Link.svelte` |
-| `Table.svelte` dimension onclick | Same for dimension link `<a>` tags | `Table.svelte` |
-| `Table.svelte` handleRowClick | Merges params before `window.open()` | `Table.svelte` |
+| Component                        | What it does                                    | File                         |
+| -------------------------------- | ----------------------------------------------- | ---------------------------- |
+| `mergeCurrentSearchParams()`     | Merges current URL params into target href      | `transform-internal-link.ts` |
+| `Link.svelte` onclick            | Calls merge before SvelteKit's router navigates | `Link.svelte`                |
+| `Table.svelte` dimension onclick | Same for dimension link `<a>` tags              | `Table.svelte`               |
+| `Table.svelte` handleRowClick    | Merges params before `window.open()`            | `Table.svelte`               |
 
 #### 2. `beforeNavigate` hook (catch-all)
 
@@ -717,34 +756,37 @@ For navigation that does NOT go through Markdoc content links — sidebar clicks
 // In preview, published, and embedded +page.svelte files
 let lastMergedUrl: string | null = null;
 beforeNavigate((navigation) => {
-    if (!navigation.to?.url || !navigation.to?.route) return;
+	if (!navigation.to?.url || !navigation.to?.route) return;
 
-    // Skip the second beforeNavigate call from our own goto (prevents double side effects)
-    const target = navigation.to.url.pathname + navigation.to.url.search;
-    if (target === lastMergedUrl) { lastMergedUrl = null; return; }
+	// Skip the second beforeNavigate call from our own goto (prevents double side effects)
+	const target = navigation.to.url.pathname + navigation.to.url.search;
+	if (target === lastMergedUrl) {
+		lastMergedUrl = null;
+		return;
+	}
 
-    // Only carry params within the same route group (same project pages)
-    if (navigation.to.route.id !== navigation.from?.route?.id) return;
+	// Only carry params within the same route group (same project pages)
+	if (navigation.to.route.id !== navigation.from?.route?.id) return;
 
-    const currentParams = new URLSearchParams(window.location.search);
-    if (currentParams.size === 0) return;
+	const currentParams = new URLSearchParams(window.location.search);
+	if (currentParams.size === 0) return;
 
-    const targetUrl = new URL(navigation.to.url);
-    let changed = false;
-    for (const [key, value] of currentParams) {
-        if (key === 'linkPreviewPath') continue;
-        if (!targetUrl.searchParams.has(key)) {
-            targetUrl.searchParams.set(key, value);
-            changed = true;
-        }
-    }
+	const targetUrl = new URL(navigation.to.url);
+	let changed = false;
+	for (const [key, value] of currentParams) {
+		if (key === 'linkPreviewPath') continue;
+		if (!targetUrl.searchParams.has(key)) {
+			targetUrl.searchParams.set(key, value);
+			changed = true;
+		}
+	}
 
-    if (changed) {
-        const merged = targetUrl.pathname + targetUrl.search;
-        lastMergedUrl = merged;
-        navigation.cancel();
-        goto(merged);
-    }
+	if (changed) {
+		const merged = targetUrl.pathname + targetUrl.search;
+		lastMergedUrl = merged;
+		navigation.cancel();
+		goto(merged);
+	}
 });
 ```
 
@@ -761,6 +803,7 @@ When both are active, there is no conflict: the onclick handler merges params in
 SvelteKit's `beforeNavigate` does not allow modifying the destination URL — you can only let the navigation proceed or cancel it. To redirect to a URL with merged params, we must cancel the original navigation and start a new one via `goto()`. This creates two navigation cycles.
 
 **Why this is safe:**
+
 - `goto()` fires synchronously after `cancel()`, before any DOM update — no visible flicker
 - The cancelled navigation has not started fetching page data — no wasted server request
 - The page component from the cancelled navigation never mounts — no wasted render
@@ -774,12 +817,12 @@ Using `afterNavigate` to merge params after arrival would be a single navigation
 
 The `beforeNavigate` hook only carries params when `navigation.to.route.id === navigation.from.route.id`. This prevents filter params from leaking to unrelated routes:
 
-| Navigation | Same route? | Params carried? |
-|---|---|---|
-| Preview page A → Preview page B | ✅ Same | ✅ Yes |
-| Published page A → Published page B | ✅ Same | ✅ Yes |
-| Preview page → Settings | ❌ Different | ❌ No |
-| Published page → Sign-in | ❌ Different | ❌ No |
+| Navigation                          | Same route?  | Params carried? |
+| ----------------------------------- | ------------ | --------------- |
+| Preview page A → Preview page B     | ✅ Same      | ✅ Yes          |
+| Published page A → Published page B | ✅ Same      | ✅ Yes          |
+| Preview page → Settings             | ❌ Different | ❌ No           |
+| Published page → Sign-in            | ❌ Different | ❌ No           |
 
 ### Merge rules
 
@@ -791,6 +834,7 @@ The `beforeNavigate` hook only carries params when `navigation.to.route.id === n
 ### Example flows
 
 **Sidebar navigation:**
+
 ```
 Page A: /preview/.../home?category=Electronics&date=2024-01-01
 User clicks sidebar link to "metrics" page
@@ -801,6 +845,7 @@ User clicks sidebar link to "metrics" page
 ```
 
 **Dimension link (content link):**
+
 ```
 Page A: /home?category=Electronics&date=2024-01-01
 User clicks dimension link to "detail?category_filter=Clothing"
@@ -833,27 +878,27 @@ The onclick handler modifies `e.currentTarget.href` before SvelteKit's delegated
 
 ## Complete Code Path Summary
 
-| Trigger | Code path | Writes URL? | Why / why not |
-|---------|-----------|-------------|---------------|
-| Page loads, URL has `?id=value` | Constructor: `this.value = deserialize(raw)` | No | `#isInitializing = true` blocks setter |
-| Page loads, markup has `initial_value="x"` | Constructor: `this.value = opts.initialValue` | No | `#isInitializing = true` blocks setter |
-| Page loads, markup has `initial_value=false` | Constructor: **skipped** (truthiness) → $effect fallback | No | `setDefault` never writes to URL |
-| Data loads, `select_first` sets first option | `$effect` → `filter.setDefault(options[0])` | No | `setDefault` never writes to URL |
-| Data loads, slider computes min | `$effect` → `filter.setDefault(min)` | No | `setDefault` never writes to URL |
-| Data loads, calendar picks default preset | `$effect` → `filter.setDefault({ range })` | No | `setDefault` never writes to URL |
-| Slider bind:value echoes default back | Setter fires, but `filter.value === clamped` | No | Guard prevents write for unchanged value |
-| Page loads, markup has `initial_values={...}` (table_filter) | Constructor sets state → adoption `$effect` → `normalize` (no URL param → `setDefault`) → sync `$effect` → `filter.value = same` | No | Setter no-op: serialized value unchanged |
-| Page loads with a `tf` URL param a `single_select` column must narrow (table_filter) | Constructor sets state → adoption `$effect` → `normalize` (URL param present → `filter.value =`) | Yes | URL value corrected in place; a default is never written this way |
-| User toggles a chip operator or flips a boolean chip (table_filter) | In-place edit of shared state → sync `$effect` → `filter.value = same object` | Yes | Compared against the last serialized snapshot, not the (already mutated) stored object |
-| Any component re-asserts the current value | Setter fires with equal serialized value | No | Setter no-op (Core Principle 5) |
-| User selects dropdown option | Event handler → `filter.value = "Option 2"` | Yes | User intent → URL should reflect choice |
-| User drags slider | bind:value setter → `filter.value = 300` | Yes | User intent |
-| User selects calendar preset | Event handler → `filter.value = { range }` | Yes | User intent |
-| User toggles switch | Event handler → `filter.value = true` | Yes | User intent |
-| User types in text input | bind:value setter → `filter.value = "text"` | Yes | User intent |
-| User clears dropdown | Event handler → `filter.value = ""` | Yes (deletes param) | User intent |
-| User clears dropdown (select_first=true) | Same as above, then $effect re-fires setDefault | Net: No | setDefault replaces cleared value |
-| Clamping out-of-range URL param | `$effect` → `filter.value = clamped` | Yes | Correcting invalid state from URL |
+| Trigger                                                                              | Code path                                                                                                                        | Writes URL?         | Why / why not                                                                          |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------- |
+| Page loads, URL has `?id=value`                                                      | Constructor: `this.value = deserialize(raw)`                                                                                     | No                  | `#isInitializing = true` blocks setter                                                 |
+| Page loads, markup has `initial_value="x"`                                           | Constructor: `this.value = opts.initialValue`                                                                                    | No                  | `#isInitializing = true` blocks setter                                                 |
+| Page loads, markup has `initial_value=false`                                         | Constructor: **skipped** (truthiness) → $effect fallback                                                                         | No                  | `setDefault` never writes to URL                                                       |
+| Data loads, `select_first` sets first option                                         | `$effect` → `filter.setDefault(options[0])`                                                                                      | No                  | `setDefault` never writes to URL                                                       |
+| Data loads, slider computes min                                                      | `$effect` → `filter.setDefault(min)`                                                                                             | No                  | `setDefault` never writes to URL                                                       |
+| Data loads, calendar picks default preset                                            | `$effect` → `filter.setDefault({ range })`                                                                                       | No                  | `setDefault` never writes to URL                                                       |
+| Slider bind:value echoes default back                                                | Setter fires, but `filter.value === clamped`                                                                                     | No                  | Guard prevents write for unchanged value                                               |
+| Page loads, markup has `initial_values={...}` (table_filter)                         | Constructor sets state → adoption `$effect` → `normalize` (no URL param → `setDefault`) → sync `$effect` → `filter.value = same` | No                  | Setter no-op: serialized value unchanged                                               |
+| Page loads with a `tf` URL param a `single_select` column must narrow (table_filter) | Constructor sets state → adoption `$effect` → `normalize` (URL param present → `filter.value =`)                                 | Yes                 | URL value corrected in place; a default is never written this way                      |
+| User toggles a chip operator or flips a boolean chip (table_filter)                  | In-place edit of shared state → sync `$effect` → `filter.value = same object`                                                    | Yes                 | Compared against the last serialized snapshot, not the (already mutated) stored object |
+| Any component re-asserts the current value                                           | Setter fires with equal serialized value                                                                                         | No                  | Setter no-op (Core Principle 5)                                                        |
+| User selects dropdown option                                                         | Event handler → `filter.value = "Option 2"`                                                                                      | Yes                 | User intent → URL should reflect choice                                                |
+| User drags slider                                                                    | bind:value setter → `filter.value = 300`                                                                                         | Yes                 | User intent                                                                            |
+| User selects calendar preset                                                         | Event handler → `filter.value = { range }`                                                                                       | Yes                 | User intent                                                                            |
+| User toggles switch                                                                  | Event handler → `filter.value = true`                                                                                            | Yes                 | User intent                                                                            |
+| User types in text input                                                             | bind:value setter → `filter.value = "text"`                                                                                      | Yes                 | User intent                                                                            |
+| User clears dropdown                                                                 | Event handler → `filter.value = ""`                                                                                              | Yes (deletes param) | User intent                                                                            |
+| User clears dropdown (select_first=true)                                             | Same as above, then $effect re-fires setDefault                                                                                  | Net: No             | setDefault replaces cleared value                                                      |
+| Clamping out-of-range URL param                                                      | `$effect` → `filter.value = clamped`                                                                                             | Yes                 | Correcting invalid state from URL                                                      |
 
 ---
 

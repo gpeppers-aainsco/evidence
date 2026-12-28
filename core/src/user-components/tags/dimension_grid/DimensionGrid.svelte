@@ -263,7 +263,7 @@
 			<Label class="text-base font-medium">{title}</Label>
 		{/if}
 		{#if subtitle}
-			<p class="text-muted-foreground text-sm">{subtitle}</p>
+			<p class="text-sm text-muted-foreground">{subtitle}</p>
 		{/if}
 	</div>
 {/if}
@@ -285,11 +285,11 @@
 		</div>
 	</div>
 {:else if !filter}
-	<div class="text-muted-foreground text-sm">
+	<div class="text-sm text-muted-foreground">
 		Filter not registered. Ensure the component has an id.
 	</div>
 {:else}
-	<div class="text-muted-foreground text-sm">
+	<div class="text-sm text-muted-foreground">
 		No dimensions detected. Provide explicit dimensions or ensure the table has string columns.
 	</div>
 {/if}

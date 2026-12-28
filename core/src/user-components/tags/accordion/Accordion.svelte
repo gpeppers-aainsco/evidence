@@ -142,7 +142,7 @@
 				<Accordion.Item value={item.id}>
 					<Accordion.Trigger
 						class={cn(
-							'[&>svg]:self-center [&>svg]:translate-y-0',
+							'[&>svg]:translate-y-0 [&>svg]:self-center',
 							item.titleSnippet && 'hover:no-underline'
 						)}
 						style={triggerStyle(item)}
@@ -161,7 +161,7 @@
 				<Accordion.Item value={item.id}>
 					<Accordion.Trigger
 						class={cn(
-							'[&>svg]:self-center [&>svg]:translate-y-0',
+							'[&>svg]:translate-y-0 [&>svg]:self-center',
 							item.titleSnippet && 'hover:no-underline'
 						)}
 						style={triggerStyle(item)}

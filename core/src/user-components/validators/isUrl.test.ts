@@ -14,12 +14,14 @@ function validate(href: unknown) {
 }
 
 describe('isUrl', () => {
-	it.each(['https://example.com', 'http://example.com', 'mailto:user@example.com', 'tel:+15551234567'])(
-		'accepts the safe URL %s',
-		(href) => {
-			expect(validate(href)).toEqual([]);
-		}
-	);
+	it.each([
+		'https://example.com',
+		'http://example.com',
+		'mailto:user@example.com',
+		'tel:+15551234567'
+	])('accepts the safe URL %s', (href) => {
+		expect(validate(href)).toEqual([]);
+	});
 
 	it.each([
 		'javascript:alert(1)',

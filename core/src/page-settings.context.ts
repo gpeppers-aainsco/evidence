@@ -1,6 +1,9 @@
 // TODO once we have a current project context, we can use that instead of this
 
-import { DEFAULT_PAGE_SETTINGS, type PageSettings } from './user-components/interfaces/project-settings';
+import {
+	DEFAULT_PAGE_SETTINGS,
+	type PageSettings
+} from './user-components/interfaces/project-settings';
 import { getContext, setContext } from 'svelte';
 
 export const PAGE_SETTINGS_CONTEXT_KEY = Symbol('PAGE_SETTINGS_CONTEXT');

@@ -44,9 +44,7 @@ type ParsedSql = {
  * Table-like object that can provide column information
  */
 type TableLike = {
-	getColumn: (name: string) =>
-		| { type?: string; jsType?: DialectJsType | 'unknown' }
-		| undefined;
+	getColumn: (name: string) => { type?: string; jsType?: DialectJsType | 'unknown' } | undefined;
 };
 
 /**
@@ -308,10 +306,10 @@ export function validateSqlExpression(
 
 				// STEP 5: Function validation - check function names and their usage in this clause context
 				const invalidFunctions = validateFunctionNamesByClause(
-				parsed.functionCalls,
-				clauseType,
-				dialect
-			);
+					parsed.functionCalls,
+					clauseType,
+					dialect
+				);
 				for (const { name, possiblyAggregation } of invalidFunctions) {
 					errors.push({
 						id: 'invalid-function',
@@ -663,8 +661,7 @@ function validateFunctionNamesByClause(
 	for (const func of functionCalls) {
 		// First check if the function name is recognized at all
 		const isKnownFunction =
-			dialect.aggregationFunctions.has(func.name) ||
-			dialect.nonAggregationFunctions.has(func.name);
+			dialect.aggregationFunctions.has(func.name) || dialect.nonAggregationFunctions.has(func.name);
 
 		if (!isKnownFunction) {
 			// If function isn't recognized at all, mark it as invalid

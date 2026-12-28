@@ -132,9 +132,7 @@ describe('applyTranslationSqlEscapes', () => {
 
 	it('handles multiple sentinels in one query', () => {
 		const sql = `SELECT '${wrapped("l'un")}', '${wrapped("l'autre")}'`;
-		expect(applyTranslationSqlEscapes(sql, dialects.postgres)).toBe(
-			"SELECT 'l''un', 'l''autre'"
-		);
+		expect(applyTranslationSqlEscapes(sql, dialects.postgres)).toBe("SELECT 'l''un', 'l''autre'");
 	});
 
 	it('leaves a value containing the CLOSE marker intact (length-prefix survives collisions)', () => {

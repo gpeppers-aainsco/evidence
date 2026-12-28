@@ -26,7 +26,8 @@ export function resolveDeprecatedAttribute<T>(params: {
 		// import.meta.env is Vite-only; guard so the fn stays usable in plain
 		// Node contexts (tests, SSR). `process.env.NODE_ENV` covers those.
 		const isDev =
-			(typeof import.meta !== 'undefined' && (import.meta as { env?: { DEV?: boolean } }).env?.DEV) ||
+			(typeof import.meta !== 'undefined' &&
+				(import.meta as { env?: { DEV?: boolean } }).env?.DEV) ||
 			(typeof process !== 'undefined' && process.env?.NODE_ENV !== 'production');
 		if (isDev) {
 			const key = `${componentName}:${deprecatedName}`;

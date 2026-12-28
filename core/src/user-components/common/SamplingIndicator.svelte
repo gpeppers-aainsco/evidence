@@ -39,12 +39,12 @@
 {#if isSampled}
 	<Tooltip.Root>
 		<Tooltip.Trigger class={inline ? 'inline-flex' : 'absolute top-0.5 right-0'}>
-			<div class="bg-background rounded-sm p-0.5">
-				<Info class="text-muted-foreground/60 h-3.5 w-3.5" />
+			<div class="rounded-sm bg-background p-0.5">
+				<Info class="h-3.5 w-3.5 text-muted-foreground/60" />
 			</div>
 		</Tooltip.Trigger>
 		<Tooltip.Content
-			class="bg-background text-foreground w-44 rounded-md border p-1.5 text-[10px] shadow-md"
+			class="w-44 rounded-md border bg-background p-1.5 text-[10px] text-foreground shadow-md"
 		>
 			{#if typeof samplingPercentage !== 'undefined' && typeof formattedTotalCount !== 'undefined'}
 				{t('sampling.points_of_total', {

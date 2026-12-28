@@ -260,7 +260,7 @@
 			{#each series.slice(0, showAll ? undefined : maxItems) as { name, color, visible, shape, lineStyle }}
 				<div transition:slide|local={{ duration: 200, easing: cubicOut }} class="scale-100">
 					<button
-						class="text-muted-foreground flex items-center rounded px-2 py-1 text-xs transition-all duration-200 {interactive
+						class="flex items-center rounded px-2 py-1 text-xs text-muted-foreground transition-all duration-200 {interactive
 							? 'hover:bg-accent'
 							: 'cursor-default'}"
 						class:opacity-50={interactive &&
@@ -292,7 +292,7 @@
 			{/each}
 			{#if series.length > maxItems}
 				<button
-					class="text-muted-foreground hover:bg-accent flex items-center rounded px-2 py-1 text-xs transition-all duration-200"
+					class="flex items-center rounded px-2 py-1 text-xs text-muted-foreground transition-all duration-200 hover:bg-accent"
 					onclick={() => (showAll = !showAll)}
 					transition:fade|local={{ duration: 150 }}
 				>

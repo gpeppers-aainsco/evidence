@@ -299,16 +299,16 @@
 {#if hasFilters}
 	{#each activeFilters as filter}
 		<div
-			class="bg-background flex h-6 self-center rounded border text-xs whitespace-nowrap shadow-xs"
+			class="flex h-6 self-center rounded border bg-background text-xs whitespace-nowrap shadow-xs"
 		>
-			<div class="border-accent flex items-center border-r px-2">
+			<div class="flex items-center border-r border-accent px-2">
 				{getColumnLabel(getFilterDisplayParts(filter).column)}
 			</div>
 
 			{#if isBooleanFilter(filter)}
 				<button
 					type="button"
-					class="border-accent text-primary/70 hover:bg-muted flex cursor-pointer items-center border-r px-2"
+					class="flex cursor-pointer items-center border-r border-accent px-2 text-primary/70 hover:bg-muted"
 					onclick={() => {
 						const condition = filter.conditions[0];
 						if (condition) {
@@ -324,7 +324,7 @@
 					type="button"
 					class:cursor-pointer={operatorToggleable}
 					class:hover:bg-muted={operatorToggleable}
-					class="border-accent text-primary/70 flex items-center border-r px-2 select-none"
+					class="flex items-center border-r border-accent px-2 text-primary/70 select-none"
 					onclick={() => toggleCondition(filter)}
 					disabled={!operatorToggleable}
 				>
@@ -337,7 +337,7 @@
 				>
 					<Popover.Trigger>
 						<div
-							class="border-accent text-primary/70 hover:bg-muted flex h-full max-w-[200px] cursor-pointer items-center border-r px-2"
+							class="flex h-full max-w-[200px] cursor-pointer items-center border-r border-accent px-2 text-primary/70 hover:bg-muted"
 							title={getFilterDisplayParts(filter).value}
 						>
 							<span class="block truncate">
@@ -383,7 +383,7 @@
 
 			{#if !require_selection.includes(filter.columnId)}
 				<button
-					class="hover:bg-muted flex items-center justify-center px-1.5"
+					class="flex items-center justify-center px-1.5 hover:bg-muted"
 					onclick={() => removeFilter(filter.columnId)}
 				>
 					<XIcon class="size-3" />

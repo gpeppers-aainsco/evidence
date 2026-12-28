@@ -210,12 +210,12 @@ Some theme tokens are read directly by components (not via CSS variables):
 
 ## Data Storage
 
-| Level            | Stored as             | Type               | Notes                                  |
-| ---------------- | --------------------- | ------------------ | -------------------------------------- |
-| **Organization** | Org settings          | `ThemeOverrides?`  | One set of overrides per organization  |
-| **Project**      | Project settings      | `ThemeOverrides?`  | One set of overrides per project       |
-| **Page**         | Page settings         | `ThemeOverrides?`  | Shared by a page's working and published versions |
-| **Component**    | N/A (props only)      | Inline in markdown | e.g., `color={[...]}`                  |
+| Level            | Stored as        | Type               | Notes                                             |
+| ---------------- | ---------------- | ------------------ | ------------------------------------------------- |
+| **Organization** | Org settings     | `ThemeOverrides?`  | One set of overrides per organization             |
+| **Project**      | Project settings | `ThemeOverrides?`  | One set of overrides per project                  |
+| **Page**         | Page settings    | `ThemeOverrides?`  | Shared by a page's working and published versions |
+| **Component**    | N/A (props only) | Inline in markdown | e.g., `color={[...]}`                             |
 
 **ThemeOverrides**: Partial theme configuration where each token can be `null` (inherit from parent) or a value (override).
 

@@ -263,7 +263,10 @@ const max = $derived(coerceNumber(axisOptions?.max));
 When defining nested object schemas with Zod, use these special schemas for boolean/number fields that support variables:
 
 ```typescript
-import { booleanVariableSchema, numberVariableSchema } from '@evidence/core/user-components/common/zod-attribute';
+import {
+	booleanVariableSchema,
+	numberVariableSchema
+} from '@evidence/core/user-components/common/zod-attribute';
 import { setZodMetadata } from '../../../../zod-metadata';
 
 const myOptionsSchema = z.object({

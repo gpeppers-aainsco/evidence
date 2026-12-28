@@ -39,5 +39,5 @@
 
 <div class="flex flex-col gap-0.5 {alignClass} {fontClass}">
 	<span class="text-2xl font-semibold tracking-tight tabular-nums">{time}</span>
-	<span class="text-muted-foreground text-sm">{date}</span>
+	<span class="text-sm text-muted-foreground">{date}</span>
 </div>

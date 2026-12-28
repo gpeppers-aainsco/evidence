@@ -72,7 +72,7 @@ SELECT * FROM orders WHERE status = 'active'
 		});
 
 		it('extracts table references from inline query SQL', () => {
-			const sql = "SELECT * FROM orders JOIN customers ON orders.customer_id = customers.id";
+			const sql = 'SELECT * FROM orders JOIN customers ON orders.customer_id = customers.id';
 			const tableRefs = extractSqlTableReferences(sql);
 			expect(tableRefs.map((r) => r.name)).toEqual(['orders', 'customers']);
 		});
@@ -205,9 +205,12 @@ SELECT * FROM orders WHERE status = 'active'
 
 	describe('Unresolved references', () => {
 		it('marks references to nonexistent tables as unresolved', () => {
-			const resolution = resolveReference('nonexistent_table', ctx({
-				sourceNames: new Set(['orders'])
-			}));
+			const resolution = resolveReference(
+				'nonexistent_table',
+				ctx({
+					sourceNames: new Set(['orders'])
+				})
+			);
 			expect(resolution.status).toBe('unresolved');
 			expect(resolution.type).toBe('unknown');
 		});
@@ -272,7 +275,10 @@ GROUP BY 1
 			// Resolve all data refs
 			const context = ctx({
 				inlineQueries: new Map([
-					['monthly_orders', "SELECT date_trunc('month', date) as month, count(*) as orders FROM orders GROUP BY 1"]
+					[
+						'monthly_orders',
+						"SELECT date_trunc('month', date) as month, count(*) as orders FROM orders GROUP BY 1"
+					]
 				]),
 				sourceNames: new Set(['orders'])
 			});

@@ -61,23 +61,23 @@
 	{#key tooltip.anchor}
 		<div
 			bind:this={tooltipElement}
-			class="bg-background text-foreground fixed z-50 max-w-md rounded-sm border px-2 py-1.5 font-sans text-xs shadow-sm"
+			class="fixed z-50 max-w-md rounded-sm border bg-background px-2 py-1.5 font-sans text-xs text-foreground shadow-sm"
 			role="tooltip"
 			in:scale={{ duration: 200, start: 0.5 }}
 			out:scale={{ duration: 100, start: 1 }}
 		>
 			<div class="space-y-1">
-				<div class="text-foreground text-left font-medium">
+				<div class="text-left font-medium text-foreground">
 					{tooltip.title}
 				</div>
 				<div class="space-y-0.5">
 					{#each tooltip.rows as row}
 						{#if row.label === 'separator'}
-							<div class="border-muted-foreground/40 my-1 border-t"></div>
+							<div class="my-1 border-t border-muted-foreground/40"></div>
 						{:else}
 							<div class="flex items-center justify-between gap-6">
 								<span class="text-muted-foreground">{row.label}:</span>
-								<span class="text-foreground font-normal tabular-nums">{row.value}</span>
+								<span class="font-normal text-foreground tabular-nums">{row.value}</span>
 							</div>
 						{/if}
 					{/each}

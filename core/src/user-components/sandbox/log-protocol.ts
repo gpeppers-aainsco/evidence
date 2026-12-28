@@ -24,12 +24,7 @@ export interface LogMessage {
 }
 
 const LOG_LEVELS = new Set<SandboxLogEntry['level']>(['error', 'warn']);
-const LOG_SOURCES = new Set<SandboxLogEntry['source']>([
-	'console',
-	'script',
-	'fetch',
-	'worker'
-]);
+const LOG_SOURCES = new Set<SandboxLogEntry['source']>(['console', 'script', 'fetch', 'worker']);
 
 /**
  * Narrow an unknown inbound message to a LogMessage with a valid entry shape.

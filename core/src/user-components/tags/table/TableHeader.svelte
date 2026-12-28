@@ -77,7 +77,7 @@
 				<th
 					class="{props.wrap_titles
 						? ''
-						: 'whitespace-nowrap'} text-foreground bg-background relative sticky top-0 py-1 font-medium
+						: 'whitespace-nowrap'} relative sticky top-0 bg-background py-1 font-medium text-foreground
 						{isBottomLevel ? 'cursor-pointer' : ''} 
 						{isFrozen ? 'left-0' : ''}
 						{levelIndex < props.headerLevels.length - 1
@@ -89,9 +89,9 @@
 						? 'bg-(--theme-table-pivot-bg) font-semibold dark:border-t-(--theme-table-row-border) dark:border-r-(--theme-table-row-border)'
 						: ''}
 						{isColumnGroupHeader && displayTitle
-						? 'after:bg-foreground/40 text-center font-semibold after:absolute after:right-[1px] after:bottom-[0px] after:left-1 after:h-px after:content-[""]'
+						? 'text-center font-semibold after:absolute after:right-[1px] after:bottom-[0px] after:left-1 after:h-px after:bg-foreground/40 after:content-[""]'
 						: levelIndex < props.headerLevels.length - 1 && displayTitle
-							? 'after:bg-foreground/40 text-center after:absolute after:right-[1px] after:bottom-[0px] after:left-1 after:h-px after:content-[""]'
+							? 'text-center after:absolute after:right-[1px] after:bottom-[0px] after:left-1 after:h-px after:bg-foreground/40 after:content-[""]'
 							: alignClass + bottomBorder}
 						{isLinkColumn && props.shouldHideLinkColumn ? 'hidden' : ''}"
 					style="{isFrozen
@@ -112,7 +112,7 @@
 					</span>
 					{#if isBottomLevel}
 						<span
-							class="text-muted-foreground absolute right-1 bottom-1 w-2 text-center font-normal"
+							class="absolute right-1 bottom-1 w-2 text-center font-normal text-muted-foreground"
 						>
 							{#if props.currentSort && props.currentSort.column === props.columns[cell.startIndex]}
 								{props.currentSort.direction === 'asc' ? '↑' : '↓'}
@@ -129,7 +129,7 @@
 				<th
 					class="{props.wrap_titles
 						? ''
-						: 'whitespace-nowrap'} text-foreground bg-background sticky top-0 z-2 w-8 py-1 pr-1.5 pl-2 text-center font-medium{chevronBottomBorder}"
+						: 'whitespace-nowrap'} sticky top-0 z-2 w-8 bg-background py-1 pr-1.5 pl-2 text-center text-foreground font-medium{chevronBottomBorder}"
 				>
 					<!-- Empty header for chevron column -->
 				</th>

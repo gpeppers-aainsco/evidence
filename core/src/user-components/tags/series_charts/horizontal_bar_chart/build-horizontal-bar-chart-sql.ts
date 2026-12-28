@@ -87,9 +87,7 @@ export function buildHorizontalBarChartSQLConfig(
 	};
 }
 
-export function buildHorizontalBarChartSQL(
-	attrs: HorizontalBarChartSQLAttrs
-): SQLQueryResult {
+export function buildHorizontalBarChartSQL(attrs: HorizontalBarChartSQLAttrs): SQLQueryResult {
 	const firstDayOfWeek = attrs.firstDayOfWeek ?? 'sunday';
 	const dialect = attrs.dialect ?? defaultDialect;
 	return generateSQLQuery(

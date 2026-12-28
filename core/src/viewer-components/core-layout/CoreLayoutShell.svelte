@@ -98,7 +98,7 @@
 	{...restProps}
 	style={rootStyle}
 	class={cn(
-		'text-foreground min-h-svh bg-[color:var(--core-layout-surface)] select-none',
+		'min-h-svh bg-[color:var(--core-layout-surface)] text-foreground select-none',
 		className
 	)}
 >
@@ -109,7 +109,7 @@
 		<div class="flex h-full min-w-0 flex-1 items-center gap-2 px-3 sm:px-4 lg:px-6">
 			<button
 				type="button"
-				class="text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-ring inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md transition-[width,opacity,transform,color,background-color,margin] duration-200 ease-out focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none lg:pointer-events-none lg:-mr-2 lg:w-0 lg:scale-95 lg:opacity-0"
+				class="inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md text-muted-foreground transition-[width,opacity,transform,color,background-color,margin] duration-200 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:outline-none lg:pointer-events-none lg:-mr-2 lg:w-0 lg:scale-95 lg:opacity-0"
 				aria-label="Open sidebar"
 				aria-expanded={mobileOpen}
 				aria-hidden={isDesktop}
@@ -188,7 +188,7 @@
 				type="button"
 				aria-label="Close sidebar"
 				onclick={closeMobileSidebar}
-				class="text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-ring -mr-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none"
+				class="-mr-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:outline-none"
 			>
 				<PanelLeftClose class="size-4" />
 			</button>

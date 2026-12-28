@@ -115,7 +115,9 @@ function getLocalTarget(): string {
 const targets = localOnly ? [getLocalTarget()] : ALL_TARGETS;
 const blobPrefix = devBuild ? `cli/v${VERSION}-dev` : `cli/v${VERSION}`;
 
-console.log(`\nEvidence CLI ${isPrerelease ? 'Prerelease' : 'Release'} v${VERSION}${devBuild ? ' [dev]' : ''}`);
+console.log(
+	`\nEvidence CLI ${isPrerelease ? 'Prerelease' : 'Release'} v${VERSION}${devBuild ? ' [dev]' : ''}`
+);
 if (localOnly) console.log(`  (local mode: ${targets[0]} only)`);
 if (devBuild) console.log(`  (dev build: staging defaults baked in → ${blobPrefix})`);
 console.log('='.repeat(40));
@@ -228,9 +230,12 @@ if (isPrerelease) {
 	} catch {
 		/* unsupported platform — fall through to first binary */
 	}
-	const primary = (localTarget ? binaryUrls[localTarget] : undefined) ?? Object.values(binaryUrls)[0];
+	const primary =
+		(localTarget ? binaryUrls[localTarget] : undefined) ?? Object.values(binaryUrls)[0];
 	if (primary) {
-		console.log(`  curl -fsSL "${primary}" -o evidence && chmod +x evidence && ./evidence --version`);
+		console.log(
+			`  curl -fsSL "${primary}" -o evidence && chmod +x evidence && ./evidence --version`
+		);
 	}
 	console.log('\nBinaries:');
 	for (const [target, url] of Object.entries(binaryUrls)) {
@@ -248,7 +253,9 @@ let existingChecksums: Record<string, string> = {};
 
 if (localOnly) {
 	try {
-		const res = await fetch('https://gaamozau3jchzs3r.public.blob.vercel-storage.com/cli/version.json');
+		const res = await fetch(
+			'https://gaamozau3jchzs3r.public.blob.vercel-storage.com/cli/version.json'
+		);
 		if (res.ok) {
 			const existing = (await res.json()) as {
 				binaries?: Record<string, string>;
@@ -273,7 +280,7 @@ console.log('\n  Uploading cli/version.json...');
 const versionBlob = await put('cli/version.json', JSON.stringify(versionJson, null, 2), {
 	access: 'public',
 	addRandomSuffix: false,
-		allowOverwrite: true,
+	allowOverwrite: true,
 	contentType: 'application/json',
 	token
 });
@@ -286,7 +293,7 @@ console.log('  Uploading cli/install.sh...');
 const installBlob = await put('cli/install.sh', installScript, {
 	access: 'public',
 	addRandomSuffix: false,
-		allowOverwrite: true,
+	allowOverwrite: true,
 	contentType: 'text/plain',
 	token
 });

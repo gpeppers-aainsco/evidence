@@ -326,13 +326,13 @@
 <div class="flex flex-col">
 	<input
 		placeholder={t('filter.search_column', { column: columnLabel })}
-		class="bg-background placeholder:text-muted-foreground flex h-9 w-full rounded-t-md border border-b border-none px-3 py-2 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+		class="flex h-9 w-full rounded-t-md border border-b border-none bg-background px-3 py-2 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
 		bind:this={inputRef}
 		bind:value={searchInput}
 	/>
 
 	<div class="flex items-center justify-between border-y px-2 py-1">
-		<div class="text-muted-foreground min-w-0 truncate text-xs">
+		<div class="min-w-0 truncate text-xs text-muted-foreground">
 			{#if matchAllSearch !== null}
 				{t('filter.all_matching', { search: matchAllSearch })}
 			{:else}
@@ -354,13 +354,13 @@
 	</div>
 
 	{#if matchAllTruncated}
-		<div class="bg-muted/40 text-muted-foreground px-2 py-1 text-xs">
+		<div class="bg-muted/40 px-2 py-1 text-xs text-muted-foreground">
 			{t('filter.too_many_matches')}
 		</div>
 	{/if}
 
 	{#if minimumRecords !== null}
-		<div class="bg-muted/40 text-muted-foreground px-2 py-1 text-xs">
+		<div class="bg-muted/40 px-2 py-1 text-xs text-muted-foreground">
 			{t('filter.min_records_notice', { count: minimumRecords })}
 		</div>
 	{/if}
@@ -377,7 +377,7 @@
 	{:else}
 		<div class="max-h-[300px] overflow-auto p-1">
 			{#if !columnValuesQuery.result?.rows || columnValuesQuery.result.rows.length === 0}
-				<div class="text-muted-foreground flex h-12 items-center justify-center text-sm">
+				<div class="flex h-12 items-center justify-center text-sm text-muted-foreground">
 					{t('filter.no_matching_values')}
 				</div>
 			{:else}
@@ -397,14 +397,14 @@
 								<button
 									type="button"
 									onclick={() => handleValueSelect(value.value, hasMinimum)}
-									class="hover:bg-muted flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm"
+									class="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-muted"
 									class:bg-muted={isSelected && !multiple}
 								>
 									<span class="min-w-0 flex-1 text-sm break-words">
 										{value.value}
 									</span>
 									{#if minimumRecords !== null}
-										<span class="text-muted-foreground flex-shrink-0 text-xs">({value.count})</span>
+										<span class="flex-shrink-0 text-xs text-muted-foreground">({value.count})</span>
 									{/if}
 									{#if isSelected}
 										<CheckIcon class="size-4 flex-shrink-0" />
@@ -418,7 +418,7 @@
 										{value.value}
 									</span>
 									{#if minimumRecords !== null}
-										<span class="text-muted-foreground flex-shrink-0 text-xs">({value.count})</span>
+										<span class="flex-shrink-0 text-xs text-muted-foreground">({value.count})</span>
 									{/if}
 								</div>
 							{/if}

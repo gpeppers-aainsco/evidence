@@ -232,7 +232,9 @@ export async function docs(
 			console.error('    read <path>          Read a documentation page');
 			console.error('');
 			console.error('  Options:');
-			console.error('    --verbose            Force the human-readable view (default at a terminal)');
+			console.error(
+				'    --verbose            Force the human-readable view (default at a terminal)'
+			);
 			console.error('    --format <fmt>       json, ndjson, csv, table');
 			process.exit(1);
 	}

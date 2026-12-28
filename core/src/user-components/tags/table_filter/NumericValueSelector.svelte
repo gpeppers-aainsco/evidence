@@ -154,7 +154,7 @@
 
 	<div class="flex gap-4">
 		<div class="flex-1 flex-col space-y-2">
-			<Label class="text-accent-foreground text-right text-xs">{t('filter.minimum')}</Label>
+			<Label class="text-right text-xs text-accent-foreground">{t('filter.minimum')}</Label>
 			<Input
 				type="number"
 				bind:value={minValue}
@@ -175,7 +175,7 @@
 		</div>
 
 		<div class="flex-1 flex-col space-y-2">
-			<Label class="text-accent-foreground text-right text-xs">{t('filter.maximum')}</Label>
+			<Label class="text-right text-xs text-accent-foreground">{t('filter.maximum')}</Label>
 			<Input
 				type="number"
 				bind:value={maxValue}

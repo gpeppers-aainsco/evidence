@@ -22,10 +22,7 @@ export type ResolutionContext = {
  * Each hop may reference other names via {{template}} or FROM/JOIN.
  * Returns the full resolution chain with status.
  */
-export function resolveReference(
-	name: string,
-	context: ResolutionContext
-): ResolvedReference {
+export function resolveReference(name: string, context: ResolutionContext): ResolvedReference {
 	const chain: string[] = [];
 	const visited = new Set<string>();
 

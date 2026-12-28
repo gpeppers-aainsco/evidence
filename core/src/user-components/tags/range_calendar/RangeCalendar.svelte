@@ -291,10 +291,10 @@
 							{id}
 							variant="outline"
 							class={cn(
-								'bg-input-surface hover:bg-accent/30 w-full justify-start text-left font-normal'
+								'w-full justify-start bg-input-surface text-left font-normal hover:bg-accent/30'
 							)}
 						>
-							<Calendar class="text-muted-foreground mr-1 size-3.5" />
+							<Calendar class="mr-1 size-3.5 text-muted-foreground" />
 							<span
 								class={cn(
 									hasSelection || selectedPreset === t('calendar.all_time')
@@ -469,7 +469,7 @@
 				disabled
 				class={cn('w-full justify-start text-left font-normal', 'opacity-50')}
 			>
-				<Calendar class="text-muted-foreground mr-1 size-3.5" />
+				<Calendar class="mr-1 size-3.5 text-muted-foreground" />
 				<span class="text-foreground">
 					{getDisplayText()}
 				</span>

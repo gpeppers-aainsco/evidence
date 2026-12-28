@@ -126,13 +126,13 @@
 
 <!-- Query results display -->
 {#if column}
-	<div class="bg-background mb-2 rounded p-1">
+	<div class="mb-2 rounded bg-background p-1">
 		<div class="relative h-12 w-full">
 			<!-- Histogram bars -->
 			<div class="absolute bottom-2 flex h-8 w-full items-end">
 				{#each Array(20) as _, i}
 					<div
-						class="bg-accent flex-1 transition-[height]"
+						class="flex-1 bg-accent transition-[height]"
 						style="height: {isLoading ? '31' : histogramBars?.[i]?.displayHeight}%; margin: 0 1px;"
 					>
 						<span class="sr-only">
@@ -150,7 +150,7 @@
 			<!-- Min/Max labels -->
 			{#if !isLoading && histogramBars && histogramBars.length > 0}
 				<div
-					class="text-muted-foreground absolute -bottom-3 left-0 w-full text-[10px]"
+					class="absolute -bottom-3 left-0 w-full text-[10px] text-muted-foreground"
 					in:fly={{ x: 20 }}
 				>
 					<div class="flex justify-between">
@@ -162,18 +162,18 @@
 		</div>
 	</div>
 {:else if query.error}
-	<div class="bg-background mb-2 rounded p-2">
-		<div class="text-destructive text-xs">
+	<div class="mb-2 rounded bg-background p-2">
+		<div class="text-xs text-destructive">
 			{t('common.error_message', { message: String(query.error) })}
 		</div>
 	</div>
 {:else}
-	<div class="bg-background mb-2 rounded p-2">
-		<div class="text-muted-foreground text-xs">
+	<div class="mb-2 rounded bg-background p-2">
+		<div class="text-xs text-muted-foreground">
 			{t('filter.no_histogram_data')}
 
 			{#if showErrors}
-				<details class="border-muted mt-1 border-t pt-1 text-[10px]">
+				<details class="mt-1 border-t border-muted pt-1 text-[10px]">
 					<summary>Debug Info</summary>
 					<div class="mt-1">
 						<strong>Query:</strong>

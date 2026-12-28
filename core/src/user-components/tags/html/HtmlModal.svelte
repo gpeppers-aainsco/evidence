@@ -133,7 +133,7 @@
 			</div>
 			{#if !ready}
 				<div
-					class="text-muted-foreground pointer-events-none absolute inset-0 flex items-center justify-center text-sm"
+					class="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground"
 				>
 					{t('common.loading')}
 				</div>

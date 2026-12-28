@@ -27,7 +27,6 @@ In the constructor, the attributes use something called `useStable`. This preven
 ## Parents and Children
 
 2. **Parent**
-
    - The "container" this model lives inside.
    - Example: A `DimensionModel` can only exist _inside_ a `TableModel`.
 

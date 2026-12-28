@@ -72,7 +72,7 @@
 		side="right"
 		alignOffset={-8}
 		sideOffset={4}
-		class="bg-popover text-popover-foreground w-max max-w-sm min-w-0 rounded-md p-2 text-xs font-normal"
+		class="w-max max-w-sm min-w-0 rounded-md bg-popover p-2 text-xs font-normal text-popover-foreground"
 	>
 		<p class="leading-relaxed text-pretty whitespace-pre-line">
 			{#if link}

@@ -257,20 +257,7 @@ const CASES: MatrixCase[] = [
 			y: 'y',
 			dateGrain: 'month'
 		},
-		expected: [
-			'Jan',
-			'Feb',
-			'Mar',
-			'Apr',
-			'May',
-			'Jun',
-			'Jul',
-			'Aug',
-			'Sep',
-			'Oct',
-			'Nov',
-			'Dec'
-		]
+		expected: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 	},
 	{
 		id: 'month · 12 months, single calendar year · mid ~520 (transition band)',
@@ -282,20 +269,7 @@ const CASES: MatrixCase[] = [
 			y: 'y',
 			dateGrain: 'month'
 		},
-		expected: [
-			'Jan',
-			'Feb',
-			'Mar',
-			'Apr',
-			'May',
-			'Jun',
-			'Jul',
-			'Aug',
-			'Sep',
-			'Oct',
-			'Nov',
-			'Dec'
-		]
+		expected: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 	},
 	{
 		id: 'month · 11 months with July missing, single year · wide (grain-fill labels the gap)',
@@ -309,20 +283,7 @@ const CASES: MatrixCase[] = [
 			y: 'y',
 			dateGrain: 'month'
 		},
-		expected: [
-			'Jan',
-			'Feb',
-			'Mar',
-			'Apr',
-			'May',
-			'Jun',
-			'Jul',
-			'Aug',
-			'Sep',
-			'Oct',
-			'Nov',
-			'Dec'
-		]
+		expected: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 	},
 	{
 		id: 'month · single year · wide · user fmt "mmm yyyy" (fmt overrides year suppression)',
@@ -347,20 +308,7 @@ const CASES: MatrixCase[] = [
 			y: 'y',
 			dateGrain: 'month'
 		},
-		expected: [
-			'Jan',
-			'Feb',
-			'Mar',
-			'Apr',
-			'May',
-			'Jun',
-			'Jul',
-			'Aug',
-			'Sep',
-			'Oct',
-			'Nov',
-			'Dec'
-		]
+		expected: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 	},
 	{
 		id: 'month · 12 months across a year boundary · wide (two-tier: year returns at first + Jan)',

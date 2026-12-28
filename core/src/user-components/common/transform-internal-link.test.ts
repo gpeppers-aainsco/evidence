@@ -8,13 +8,15 @@ import {
 } from './transform-internal-link';
 
 describe('URL safety', () => {
-	it.each(['http://example.com', 'https://example.com', 'mailto:user@example.com', 'tel:+155****4567'])(
-		'accepts the safe external URL %s',
-		(href) => {
-			expect(isSafeExternalUrl(href)).toBe(true);
-			expect(sanitizeUrl(href)).toBe(href);
-		}
-	);
+	it.each([
+		'http://example.com',
+		'https://example.com',
+		'mailto:user@example.com',
+		'tel:+155****4567'
+	])('accepts the safe external URL %s', (href) => {
+		expect(isSafeExternalUrl(href)).toBe(true);
+		expect(sanitizeUrl(href)).toBe(href);
+	});
 
 	it.each([
 		'javascript:alert(1)',

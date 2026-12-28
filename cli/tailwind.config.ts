@@ -94,41 +94,41 @@ module.exports = {
 						h1: {
 							marginTop: '1.25rem',
 							marginBottom: '0.75rem',
-							fontSize: "calc(var(--theme-font-scale, 1) * 1.5rem)",
-							lineHeight: "calc(var(--theme-font-scale, 1) * 2rem)",
+							fontSize: 'calc(var(--theme-font-scale, 1) * 1.5rem)',
+							lineHeight: 'calc(var(--theme-font-scale, 1) * 2rem)',
 							fontWeight: '700',
 							letterSpacing: '0.025em'
 						},
 						h2: {
 							'margin-top': '0.75rem',
 							'margin-bottom': '0.25rem',
-							'font-size': "calc(var(--theme-font-scale, 1) * 1.25rem)",
-							'line-height': "calc(var(--theme-font-scale, 1) * 1.75rem)",
+							'font-size': 'calc(var(--theme-font-scale, 1) * 1.25rem)',
+							'line-height': 'calc(var(--theme-font-scale, 1) * 1.75rem)',
 							'font-weight': '600'
 						},
 						h3: {
 							'margin-top': '0.5rem',
 							'margin-bottom': '0.25rem',
-							'font-size': "calc(var(--theme-font-scale, 1) * 1rem)",
-							'line-height': "calc(var(--theme-font-scale, 1) * 1.5rem)",
+							'font-size': 'calc(var(--theme-font-scale, 1) * 1rem)',
+							'line-height': 'calc(var(--theme-font-scale, 1) * 1.5rem)',
 							'font-weight': '600'
 						},
 						h4: {
 							'margin-top': '0.25rem',
-							'font-size': "calc(var(--theme-font-scale, 1) * 0.875rem)",
-							'line-height': "calc(var(--theme-font-scale, 1) * 1.25rem)",
+							'font-size': 'calc(var(--theme-font-scale, 1) * 0.875rem)',
+							'line-height': 'calc(var(--theme-font-scale, 1) * 1.25rem)',
 							'font-weight': '600'
 						},
 						h5: {
 							'margin-top': '0.25rem',
-							'font-size': "calc(var(--theme-font-scale, 1) * 0.75rem)",
-							'line-height': "calc(var(--theme-font-scale, 1) * 1rem)",
+							'font-size': 'calc(var(--theme-font-scale, 1) * 0.75rem)',
+							'line-height': 'calc(var(--theme-font-scale, 1) * 1rem)',
 							'font-weight': '600'
 						},
 						h6: {
 							'margin-top': '0.25rem',
-							'font-size': "calc(var(--theme-font-scale, 1) * 0.75rem)",
-							'line-height': "calc(var(--theme-font-scale, 1) * 1rem)"
+							'font-size': 'calc(var(--theme-font-scale, 1) * 0.75rem)',
+							'line-height': 'calc(var(--theme-font-scale, 1) * 1rem)'
 						},
 						hr: {
 							height: '1px',

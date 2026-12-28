@@ -747,9 +747,9 @@ describe('processColumnExpression', () => {
 		});
 
 		it('folds into every -If aggregate of a compound expression (ClickHouse)', () => {
-			expect(applyAggregateFilter("sumIf(a, s = 'x') / nullif(sumIf(b, s = 'y'), 0)", cond, ch)).toBe(
-				`sumIf(a, (s = 'x') AND (${cond})) / nullif(sumIf(b, (s = 'y') AND (${cond})), 0)`
-			);
+			expect(
+				applyAggregateFilter("sumIf(a, s = 'x') / nullif(sumIf(b, s = 'y'), 0)", cond, ch)
+			).toBe(`sumIf(a, (s = 'x') AND (${cond})) / nullif(sumIf(b, (s = 'y') AND (${cond})), 0)`);
 		});
 
 		it('folds into the single argument of countIf (ClickHouse)', () => {

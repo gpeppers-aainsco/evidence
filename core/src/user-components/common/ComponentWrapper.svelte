@@ -66,7 +66,7 @@
 
 	// Show error overlays when the consuming app opts in via context
 	const showErrors = getShowErrorsContext();
-	let displayError = $derived(showErrors ? validationError?.error?.message ?? error : null);
+	let displayError = $derived(showErrors ? (validationError?.error?.message ?? error) : null);
 
 	// Determine if this component should use compact error behavior (hide children on error, show compact error badge)
 	const hasCompactErrorBehavior = $derived(
@@ -486,7 +486,7 @@
 				(!flexConfig || ('width' in props && typeof props.width === 'number')) &&
 				'w-fit',
 			schema.componentWrapper.width === 'full' && 'w-full',
-			isCard && 'bg-card p-card-pad rounded-md border',
+			isCard && 'rounded-md border bg-card p-card-pad',
 			isCard && !isPrintMode && 'shadow-xs'
 		],
 		isEditRoute && clickToSourceContext && isModifierKeyHeld && 'cursor-pointer',
@@ -513,7 +513,7 @@
 >
 	{#if isRefreshing}
 		<div class="absolute top-2 right-2 z-20" transition:fade={{ duration: 200 }}>
-			<LoaderCircle class="text-muted-foreground h-4 w-4 animate-spin [animation-duration:1s]" />
+			<LoaderCircle class="h-4 w-4 animate-spin text-muted-foreground [animation-duration:1s]" />
 		</div>
 	{/if}
 	<!-- Inline components (value, delta, sparkline, …) live inside a shrink-to-fit
@@ -572,7 +572,7 @@
 
 					{#if emptyForSelection && !displayError}
 						<div
-							class="text-muted-foreground pointer-events-none absolute inset-0 flex items-center justify-center text-sm"
+							class="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground"
 						>
 							No data for this selection
 						</div>
@@ -581,12 +581,12 @@
 					{#if shouldShowRequiredProps}
 						{#if schema.componentWrapper.display === 'block'}
 							<div
-								class="bg-background/50 absolute inset-0 z-10 flex items-center justify-center rounded-sm backdrop-blur-sm"
+								class="absolute inset-0 z-10 flex items-center justify-center rounded-sm bg-background/50 backdrop-blur-sm"
 								in:fade={{ duration: 300 }}
 								out:fade={{ duration: 300 }}
 							>
 								<div
-									class="bg-card m-0 max-w-md min-w-1/2 rounded-md border px-3 pb-3 font-mono shadow-md"
+									class="m-0 max-w-md min-w-1/2 rounded-md border bg-card px-3 pb-3 font-mono shadow-md"
 								>
 									<p class="mt-3 mb-1 text-xs font-bold">Required</p>
 									<ul class="m-0 p-0 text-xs">
@@ -607,7 +607,7 @@
 							</div>
 						{:else}
 							<span
-								class="bg-card mr-1 inline-flex items-center rounded-md border px-2 py-1 font-mono text-xs whitespace-nowrap shadow-sm"
+								class="mr-1 inline-flex items-center rounded-md border bg-card px-2 py-1 font-mono text-xs whitespace-nowrap shadow-sm"
 								in:fade={{ duration: 300 }}
 							>
 								<span class="font-bold">Required:</span>
@@ -628,23 +628,23 @@
 					{:else if displayError}
 						{#if hasCompactErrorBehavior}
 							<span
-								class="group border-destructive/40 bg-destructive/10 text-destructive relative mx-1 inline-flex cursor-help items-center justify-between rounded-md border px-1.5 py-0 align-text-top font-mono text-xs whitespace-nowrap shadow-sm"
+								class="group relative mx-1 inline-flex cursor-help items-center justify-between rounded-md border border-destructive/40 bg-destructive/10 px-1.5 py-0 align-text-top font-mono text-xs whitespace-nowrap text-destructive shadow-sm"
 								in:fade={{ duration: 300 }}
 								style="padding-top: 0.05rem; padding-bottom: 0.05rem;"
 							>
 								<span class="pr-1.5 font-semibold">Error</span>
 								<HelpCircle class="inline-block h-3.5 w-3.5" />
 								<span
-									class="bg-card text-card-foreground invisible absolute top-full left-1/2 z-20 flex max-h-48 w-64 -translate-x-[35px] translate-y-1 transform flex-col overflow-hidden rounded-md border text-xs wrap-break-word whitespace-normal shadow-md group-hover:visible before:absolute before:inset-x-0 before:-top-1 before:h-1 before:bg-transparent before:content-[''] hover:visible"
+									class="invisible absolute top-full left-1/2 z-20 flex max-h-48 w-64 -translate-x-[35px] translate-y-1 transform flex-col overflow-hidden rounded-md border bg-card text-xs wrap-break-word whitespace-normal text-card-foreground shadow-md group-hover:visible before:absolute before:inset-x-0 before:-top-1 before:h-1 before:bg-transparent before:content-[''] hover:visible"
 									style="animation-delay: 0ms; transition: visibility 0ms 200ms, opacity 300ms ease-in-out;"
 								>
 									<div class="overflow-wrap-anywhere flex-1 overflow-y-auto p-2">
 										{displayError}
 									</div>
 									{#if isEditRoute && displayError}
-										<div class="border-border/50 shrink-0 border-t px-2 py-1.5">
+										<div class="shrink-0 border-t border-border/50 px-2 py-1.5">
 											<button
-												class="text-primary font-sans text-xs font-medium hover:underline"
+												class="font-sans text-xs font-medium text-primary hover:underline"
 												onclick={() => handleFixInChat(String(displayError), schema.render)}
 											>
 												Fix in Chat →
@@ -655,11 +655,11 @@
 							</span>
 						{:else}
 							<div
-								class="bg-background/50 absolute inset-0 z-10 flex items-center justify-center rounded-sm backdrop-blur-sm"
+								class="absolute inset-0 z-10 flex items-center justify-center rounded-sm bg-background/50 backdrop-blur-sm"
 								transition:fade={{ duration: 300, delay: 500 }}
 							>
 								<div
-									class="border-destructive/40 bg-destructive/5 text-destructive mx-1 my-2 flex max-h-48 max-w-full flex-col overflow-hidden rounded-md border font-mono shadow-sm"
+									class="mx-1 my-2 flex max-h-48 max-w-full flex-col overflow-hidden rounded-md border border-destructive/40 bg-destructive/5 font-mono text-destructive shadow-sm"
 								>
 									<div
 										class="overflow-wrap-anywhere flex-1 overflow-y-auto p-3 text-xs wrap-break-word"
@@ -667,9 +667,9 @@
 										{displayError}
 									</div>
 									{#if isEditRoute && displayError}
-										<div class="border-destructive/20 shrink-0 border-t px-3 pb-1">
+										<div class="shrink-0 border-t border-destructive/20 px-3 pb-1">
 											<button
-												class="text-primary font-sans text-xs font-medium hover:underline"
+												class="font-sans text-xs font-medium text-primary hover:underline"
 												onclick={() => handleFixInChat(String(displayError), schema.render)}
 											>
 												Fix in Chat →

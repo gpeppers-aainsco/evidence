@@ -42,7 +42,9 @@
 	const grayscale = $derived(props.grayscale ?? false);
 
 	const logoUrl = $derived(
-		domain ? getLogoUrl(domain, mode.current === 'dark' ? 'dark' : 'light', 'monogram', grayscale) : null
+		domain
+			? getLogoUrl(domain, mode.current === 'dark' ? 'dark' : 'light', 'monogram', grayscale)
+			: null
 	);
 </script>
 

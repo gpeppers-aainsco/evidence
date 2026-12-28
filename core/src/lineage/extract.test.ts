@@ -63,9 +63,7 @@ describe('extractDataReferences', () => {
 
 describe('extractInlineQueryDefinitions', () => {
 	it('extracts named SQL fences', () => {
-		const ast = parseMarkdown(
-			'```sql monthly_orders\nSELECT * FROM orders GROUP BY month\n```'
-		);
+		const ast = parseMarkdown('```sql monthly_orders\nSELECT * FROM orders GROUP BY month\n```');
 		const defs = extractInlineQueryDefinitions(ast);
 		expect(defs).toHaveLength(1);
 		expect(defs[0].name).toBe('monthly_orders');
@@ -85,9 +83,7 @@ describe('extractInlineQueryDefinitions', () => {
 	});
 
 	it('extracts multiple inline queries', () => {
-		const ast = parseMarkdown(
-			'```sql q1\nSELECT 1\n```\n\n```sql q2\nSELECT 2\n```'
-		);
+		const ast = parseMarkdown('```sql q1\nSELECT 1\n```\n\n```sql q2\nSELECT 2\n```');
 		const defs = extractInlineQueryDefinitions(ast);
 		expect(defs).toHaveLength(2);
 		expect(defs.map((d) => d.name)).toEqual(['q1', 'q2']);
@@ -229,9 +225,7 @@ describe('extractSqlTableReferences', () => {
 	});
 
 	it('deduplicates references', () => {
-		const refs = extractSqlTableReferences(
-			'SELECT * FROM orders UNION ALL SELECT * FROM orders'
-		);
+		const refs = extractSqlTableReferences('SELECT * FROM orders UNION ALL SELECT * FROM orders');
 		expect(refs).toHaveLength(1);
 	});
 

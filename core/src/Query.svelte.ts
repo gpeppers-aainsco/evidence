@@ -575,7 +575,7 @@ export class Query<RowType extends AnyRowType = AnyRowType> {
 					// If row limit exceeded and we're on the first page (offset=0), return cached data (unless refreshing)
 					else if (nonPivotCheckQuery && rowLimitExceeded && !isRefresh) {
 						// Check if we're on page 1 (offset=0 or undefined)
-						const currentOffset = typeof this.query === 'object' ? this.query.offset ?? 0 : 0;
+						const currentOffset = typeof this.query === 'object' ? (this.query.offset ?? 0) : 0;
 						const currentPageSize =
 							typeof this.query === 'object' ? this.query.page_size || 10 : 10;
 

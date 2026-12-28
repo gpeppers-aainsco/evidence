@@ -11,7 +11,7 @@
 
 <div
 	class={cn(
-		'prose dark:prose-invert text-muted-foreground mt-0 block pb-3 text-xs leading-normal',
+		'prose mt-0 block pb-3 text-xs leading-normal text-muted-foreground dark:prose-invert',
 		className
 	)}
 >

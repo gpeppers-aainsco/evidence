@@ -236,11 +236,11 @@
 	>
 		{#if showLoading}
 			<div class="flex h-full w-full items-center justify-center">
-				<LoaderCircle class="text-muted-foreground h-3 w-3 animate-spin [animation-duration:1s]" />
+				<LoaderCircle class="h-3 w-3 animate-spin text-muted-foreground [animation-duration:1s]" />
 			</div>
 		{:else if !hasData}
 			<div class="flex h-full w-full items-center justify-center">
-				<span class="text-muted-foreground text-xs">-</span>
+				<span class="text-xs text-muted-foreground">-</span>
 			</div>
 		{:else}
 			<div

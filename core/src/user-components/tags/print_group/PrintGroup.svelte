@@ -31,7 +31,7 @@
 </script>
 
 <div
-	class="space-y-block-gap break-inside-avoid"
+	class="break-inside-avoid space-y-block-gap"
 	class:print:hidden={hide}
 	class:hidden={printOnly}
 	class:print:block={printOnly}

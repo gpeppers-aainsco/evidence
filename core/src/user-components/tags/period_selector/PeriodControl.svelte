@@ -36,7 +36,7 @@
 
 <div class={cn('flex justify-start', className)}>
 	{#if readonly}
-		<span class="text-muted-foreground text-sm font-medium tabular-nums">
+		<span class="text-sm font-medium text-muted-foreground tabular-nums">
 			{filter.period.label}
 		</span>
 	{:else}
@@ -48,7 +48,7 @@
 				type="button"
 				class={cn(
 					stepClass,
-					olderKey ? 'text-foreground hover:bg-muted' : 'text-muted-foreground/40 cursor-default'
+					olderKey ? 'text-foreground hover:bg-muted' : 'cursor-default text-muted-foreground/40'
 				)}
 				disabled={!olderKey}
 				aria-label={t('period_picker.previous_period')}
@@ -59,7 +59,7 @@
 
 			<Popover.Root bind:open>
 				<Popover.Trigger
-					class="hover:bg-muted inline-flex h-full min-w-32 items-center justify-center border-x px-3 text-sm font-medium tabular-nums transition-colors"
+					class="inline-flex h-full min-w-32 items-center justify-center border-x px-3 text-sm font-medium tabular-nums transition-colors hover:bg-muted"
 				>
 					{filter.period.label}
 				</Popover.Trigger>
@@ -68,7 +68,7 @@
 						<button
 							type="button"
 							class={cn(
-								'hover:bg-muted flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-left text-sm tabular-nums',
+								'flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-left text-sm tabular-nums hover:bg-muted',
 								period.key === selectedKey && 'font-medium'
 							)}
 							onclick={() => select(period.key)}
@@ -86,7 +86,7 @@
 				type="button"
 				class={cn(
 					stepClass,
-					newerKey ? 'text-foreground hover:bg-muted' : 'text-muted-foreground/40 cursor-default'
+					newerKey ? 'text-foreground hover:bg-muted' : 'cursor-default text-muted-foreground/40'
 				)}
 				disabled={!newerKey}
 				aria-label={t('period_picker.next_period')}

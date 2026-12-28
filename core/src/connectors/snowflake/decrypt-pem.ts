@@ -17,8 +17,6 @@ export function decryptPemIfEncrypted(pem: string, passphrase: string | undefine
 		const keyObject = crypto.createPrivateKey({ key: pem, format: 'pem', passphrase });
 		return keyObject.export({ type: 'pkcs8', format: 'pem' }) as string;
 	} catch (e) {
-		throw new Error(
-			`failed to decrypt private key (wrong passphrase?): ${(e as Error).message}`
-		);
+		throw new Error(`failed to decrypt private key (wrong passphrase?): ${(e as Error).message}`);
 	}
 }

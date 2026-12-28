@@ -89,17 +89,17 @@
 	target={isUpload ? undefined : '_blank'}
 	rel={isUpload ? undefined : 'noopener noreferrer'}
 	aria-label={ariaLabel}
-	class="group border-border bg-card text-card-foreground hover:bg-muted/50 inline-flex max-w-md items-center gap-3 rounded-lg border px-3 py-2.5 no-underline transition-colors [:is([data-render=row],[data-render=stack])_&]:w-0 [:is([data-render=row],[data-render=stack])_&]:max-w-none [:is([data-render=row],[data-render=stack])_&]:min-w-full"
+	class="group inline-flex max-w-md items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 text-card-foreground no-underline transition-colors hover:bg-muted/50 [:is([data-render=row],[data-render=stack])_&]:w-0 [:is([data-render=row],[data-render=stack])_&]:max-w-none [:is([data-render=row],[data-render=stack])_&]:min-w-full"
 >
 	<div
-		class="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-md"
+		class="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
 	>
 		<Icon class="size-5" aria-hidden="true" />
 	</div>
 	<div class="min-w-0 flex-1 text-left">
-		<div class="text-foreground truncate text-sm font-medium" title={name}>{name}</div>
+		<div class="truncate text-sm font-medium text-foreground" title={name}>{name}</div>
 		{#if typeLabel || dateLabel}
-			<div class="text-muted-foreground flex items-center gap-1.5 text-xs">
+			<div class="flex items-center gap-1.5 text-xs text-muted-foreground">
 				{#if typeLabel}<span>{typeLabel}</span>{/if}
 				{#if typeLabel && dateLabel}<span aria-hidden="true">·</span>{/if}
 				{#if dateLabel}<time>{dateLabel}</time>{/if}
@@ -107,7 +107,7 @@
 		{/if}
 	</div>
 	<Download
-		class="text-muted-foreground size-4 shrink-0 opacity-60 transition-opacity group-hover:opacity-100"
+		class="size-4 shrink-0 text-muted-foreground opacity-60 transition-opacity group-hover:opacity-100"
 		aria-hidden="true"
 	/>
 </a>

@@ -857,7 +857,7 @@
 
 		{#if loading}
 			<div class="absolute top-2 right-2">
-				<LoaderCircle class="text-muted-foreground h-4 w-4 animate-spin [animation-duration:1s]" />
+				<LoaderCircle class="h-4 w-4 animate-spin text-muted-foreground [animation-duration:1s]" />
 			</div>
 		{/if}
 

@@ -210,9 +210,9 @@
 <div
 	bind:this={element}
 	class={cn(
-		'gap-report flex size-full flex-row flex-wrap *:h-auto',
+		'flex size-full flex-row flex-wrap gap-report *:h-auto',
 		// Apply card styling when card is enabled and page cards are enabled
-		card && pageSettings.cards && 'bg-card p-card-pad rounded-md border shadow-xs',
+		card && pageSettings.cards && 'rounded-md border bg-card p-card-pad shadow-xs',
 		// Flush density: child corners/borders are driven by base.css rules off
 		// the data-flush-x/y attributes assigned in updateChildrenStyles
 		isFlush && !card && 'flush-row',

@@ -161,7 +161,9 @@ describe('SandboxRuntimeErrorsContext', () => {
 		// emits a posthog `sandbox-error` event. We test the contract here.
 		const ctx = new SandboxRuntimeErrorsContext();
 		const reported: { componentType: string; message: string }[] = [];
-		ctx.setReportListener((e) => reported.push({ componentType: e.componentType, message: e.message }));
+		ctx.setReportListener((e) =>
+			reported.push({ componentType: e.componentType, message: e.message })
+		);
 
 		const a = ctx.register('a', 'custom_echart');
 		const b = ctx.register('b', 'html');

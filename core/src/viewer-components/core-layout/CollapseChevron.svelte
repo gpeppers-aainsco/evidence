@@ -7,7 +7,7 @@
 
 <ChevronRight
 	class={cn(
-		'text-muted-foreground ml-auto size-3.5 shrink-0 opacity-50 transition-[transform,opacity] duration-200 group-hover:opacity-90',
+		'ml-auto size-3.5 shrink-0 text-muted-foreground opacity-50 transition-[transform,opacity] duration-200 group-hover:opacity-90',
 		expanded && 'rotate-90',
 		className
 	)}

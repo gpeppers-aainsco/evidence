@@ -120,7 +120,7 @@
 
 {#if error}
 	<div
-		class="border-destructive/40 bg-destructive/5 text-destructive mx-auto my-2 flex w-fit max-w-full flex-col overflow-hidden rounded-md border shadow-sm"
+		class="mx-auto my-2 flex w-fit max-w-full flex-col overflow-hidden rounded-md border border-destructive/40 bg-destructive/5 text-destructive shadow-sm"
 		role="alert"
 	>
 		{#if showErrors}
@@ -130,9 +130,9 @@
 		{:else}
 			<div class="p-3 text-xs">{t('conditional.failed')}</div>
 		{/if}
-		<div class="border-destructive/20 shrink-0 border-t px-3 py-2">
+		<div class="shrink-0 border-t border-destructive/20 px-3 py-2">
 			<button
-				class="text-primary flex items-center gap-1.5 font-sans text-xs font-medium hover:underline"
+				class="flex items-center gap-1.5 font-sans text-xs font-medium text-primary hover:underline"
 				onclick={retry}
 			>
 				{t('common.refresh')}

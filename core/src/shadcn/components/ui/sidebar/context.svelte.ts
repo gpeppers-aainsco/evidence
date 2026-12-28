@@ -51,7 +51,9 @@ class SidebarState {
 
 	#readWidthCookie(): number | null {
 		if (typeof document === 'undefined') return null;
-		const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${SIDEBAR_WIDTH_COOKIE_NAME}=([^;]*)`));
+		const match = document.cookie.match(
+			new RegExp(`(?:^|;\\s*)${SIDEBAR_WIDTH_COOKIE_NAME}=([^;]*)`)
+		);
 		if (match) {
 			const px = parseInt(match[1], 10);
 			if (!isNaN(px) && px >= SIDEBAR_WIDTH_MIN_PX) return px;

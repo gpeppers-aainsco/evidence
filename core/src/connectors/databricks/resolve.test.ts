@@ -37,7 +37,12 @@ describe('resolveDatabricksCredentials', () => {
 
 	it('carries catalog, schema, and the schemas allowlist through', () => {
 		expect(
-			resolve({ token: 'dapi123', catalog: 'analytics', schema: 'sales', schemas: ['sales', 'raw'] })
+			resolve({
+				token: 'dapi123',
+				catalog: 'analytics',
+				schema: 'sales',
+				schemas: ['sales', 'raw']
+			})
 		).toMatchObject({ catalog: 'analytics', schema: 'sales', schemas: ['sales', 'raw'] });
 	});
 

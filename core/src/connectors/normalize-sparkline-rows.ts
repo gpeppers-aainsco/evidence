@@ -15,10 +15,7 @@
 import type { Column } from '../user-components/interfaces/query-service';
 import { isSparklineColumnId } from '../user-components/common/build-sparklines';
 
-export function normalizeSparklineRows(
-	rows: Record<string, unknown>[],
-	columns: Column[]
-): void {
+export function normalizeSparklineRows(rows: Record<string, unknown>[], columns: Column[]): void {
 	const sparklineCols = columns.filter((c) => isSparklineColumnId(c.name)).map((c) => c.name);
 	if (sparklineCols.length === 0) return;
 

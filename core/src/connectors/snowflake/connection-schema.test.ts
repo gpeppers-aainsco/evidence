@@ -3,9 +3,7 @@ import { snowflakeBase } from './connection-schema';
 
 describe('snowflake account locator', () => {
 	it('accepts valid locator characters and normalizes underscores', () => {
-		expect(snowflakeBase.shape.account.parse('  org_name.account-1  ')).toBe(
-			'org-name.account-1'
-		);
+		expect(snowflakeBase.shape.account.parse('  org_name.account-1  ')).toBe('org-name.account-1');
 	});
 
 	it.each(['evil-target/somepath', 'acct?x=1', 'acct#fragment'])(

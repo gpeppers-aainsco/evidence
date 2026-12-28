@@ -2,7 +2,6 @@
 
 Welcome to the interactive sales analytics report. Use the filters below to explore the data.
 
-
 ## Filters
 
 {% dropdown
@@ -17,16 +16,15 @@ Welcome to the interactive sales analytics report. Use the filters below to expl
     id="time_grain"
     title="Time Grain"
 %}
-    {% option value="month" label="Monthly" /%}
-    {% option value="quarter" label="Quarterly" /%}
-    {% option value="year" label="Yearly" /%}
+{% option value="month" label="Monthly" /%}
+{% option value="quarter" label="Quarterly" /%}
+{% option value="year" label="Yearly" /%}
 {% /button_group %}
-
 
 ## Key Metrics
 
 {% row %}
-    {% big_value
+{% big_value
         data="demo_daily_orders"
         value="sum(total_sales)"
         title="Total Sales"
@@ -37,7 +35,7 @@ Welcome to the interactive sales analytics report. Use the filters below to expl
             x="date"
         }
     /%}
-    {% big_value
+{% big_value
         data="demo_daily_orders"
         value="sum(transactions)"
         title="Total Transactions"
@@ -48,7 +46,7 @@ Welcome to the interactive sales analytics report. Use the filters below to expl
             x="date"
         }
     /%}
-    {% big_value
+{% big_value
         data="demo_daily_orders"
         value="avg(avg_transaction_value)"
         title="Avg Transaction Value"
@@ -56,7 +54,6 @@ Welcome to the interactive sales analytics report. Use the filters below to expl
         filters=["category_filter"]
     /%}
 {% /row %}
-
 
 ## Sales Trends
 
@@ -73,7 +70,7 @@ Welcome to the interactive sales analytics report. Use the filters below to expl
 /%}
 
 {% row %}
-    {% line_chart
+{% line_chart
         data="demo_daily_orders"
         x="date"
         y="sum(transactions)"
@@ -82,7 +79,7 @@ Welcome to the interactive sales analytics report. Use the filters below to expl
         title="Transaction Volume"
         filters=["category_filter"]
     /%}
-    {% line_chart
+{% line_chart
         data="demo_daily_orders"
         x="date"
         y="avg(avg_transaction_value)"
@@ -93,11 +90,10 @@ Welcome to the interactive sales analytics report. Use the filters below to expl
     /%}
 {% /row %}
 
-
 ## Seasonality Analysis
 
 {% row %}
-    {% line_chart
+{% line_chart
         data="demo_daily_orders"
         x="date"
         y="sum(total_sales)"
@@ -106,7 +102,7 @@ Welcome to the interactive sales analytics report. Use the filters below to expl
         title="Sales by Day of Week"
         filters=["category_filter"]
     /%}
-    {% line_chart
+{% line_chart
         data="demo_daily_orders"
         x="date"
         y="sum(total_sales)"
@@ -117,21 +113,20 @@ Welcome to the interactive sales analytics report. Use the filters below to expl
     /%}
 {% /row %}
 
-
 ## Category Performance Table
 
 {% table
     data="demo_daily_orders"
     filters=["category_filter"]
 %}
-    {% dimension
+{% dimension
         value="category"
     /%}
-    {% pivot
+{% pivot
         value="date"
         date_grain="year"
     /%}
-    {% measure
+{% measure
         value="sum(total_sales)"
         title="Total Sales"
         fmt="usd1m"
@@ -140,19 +135,18 @@ Welcome to the interactive sales analytics report. Use the filters below to expl
             bar_color="#3b82f6"
         }
     /%}
-    {% measure
+{% measure
         value="sum(transactions)"
         title="Transactions"
         fmt="num0"
         viz="color"
     /%}
-    {% measure
+{% measure
         value="sum(total_sales) / sum(transactions) as avg_order"
         title="Avg Order Value"
         fmt="usd2"
     /%}
 {% /table %}
-
 
 ## Detailed Performance with Sparklines
 
@@ -160,15 +154,15 @@ Welcome to the interactive sales analytics report. Use the filters below to expl
     data="demo_daily_orders"
     filters=["category_filter"]
 %}
-    {% dimension
+{% dimension
         value="category"
     /%}
-    {% measure
+{% measure
         value="sum(total_sales)"
         title="Total Sales"
         fmt="usd1m"
     /%}
-    {% measure
+{% measure
         value="sum(total_sales)"
         title="Sales Trend"
         viz="sparkline"
@@ -177,12 +171,12 @@ Welcome to the interactive sales analytics report. Use the filters below to expl
             type="area"
         }
     /%}
-    {% measure
+{% measure
         value="sum(transactions)"
         title="Transactions"
         fmt="num0"
     /%}
-    {% measure
+{% measure
         value="sum(transactions)"
         title="Transaction Trend"
         viz="sparkline"
@@ -193,17 +187,16 @@ Welcome to the interactive sales analytics report. Use the filters below to expl
     /%}
 {% /table %}
 
-
 ## Year-over-Year Comparison
 
 {% table
     data="demo_daily_orders"
     filters=["category_filter"]
 %}
-    {% dimension
+{% dimension
         value="category"
     /%}
-    {% measure
+{% measure
         value="sum(total_sales)"
         title="Sales (Last 12 Months)"
         fmt="usd1m"
@@ -216,7 +209,7 @@ Welcome to the interactive sales analytics report. Use the filters below to expl
         }
         viz="delta"
     /%}
-    {% measure
+{% measure
         value="sum(transactions)"
         title="Transactions (Last 12 Months)"
         fmt="num0"
@@ -231,20 +224,19 @@ Welcome to the interactive sales analytics report. Use the filters below to expl
     /%}
 {% /table %}
 
-
 ## Product Catalog
 
 {% table
     data="demo_items"
 %}
-    {% dimension
+{% dimension
         value="category"
     /%}
-    {% dimension
+{% dimension
         value="item_name"
         title="Product"
     /%}
-    {% measure
+{% measure
         value="max(base_price)"
         title="Price"
         fmt="usd2"

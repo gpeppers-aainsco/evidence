@@ -27,5 +27,3 @@ Explore comprehensive global health data from the World Bank (1960-2020):
 1. Edit files in `cli/test-environment/` to see live updates
 2. Check the console for query execution logs
 3. Use the sidebar to navigate between pages
-
-

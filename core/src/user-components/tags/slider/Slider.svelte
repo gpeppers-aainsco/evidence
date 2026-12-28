@@ -475,7 +475,7 @@
 				<div class="flex items-center">
 					<Skeleton class="h-1.5 w-full rounded-full" />
 				</div>
-				<div class="text-muted-foreground mt-1.5 flex justify-between text-xs">
+				<div class="mt-1.5 flex justify-between text-xs text-muted-foreground">
 					<Skeleton class="h-3 w-12" />
 					<Skeleton class="h-3 w-12" />
 				</div>
@@ -567,7 +567,7 @@
 						class="cursor-pointer"
 					/>
 				{/if}
-				<div class="text-muted-foreground mt-[6.5px] flex justify-between text-xs">
+				<div class="mt-[6.5px] flex justify-between text-xs text-muted-foreground">
 					<span>{formattedMin}</span>
 					<span>{formattedMax}</span>
 				</div>

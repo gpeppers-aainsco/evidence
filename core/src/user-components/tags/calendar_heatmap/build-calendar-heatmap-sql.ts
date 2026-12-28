@@ -20,9 +20,7 @@ export interface CalendarHeatmapSQLAttrs extends BaseSQLAttrs {
 	tooltipFieldColumns?: readonly ProcessedColumnExpression[];
 }
 
-export function buildCalendarHeatmapSQLConfig(
-	attrs: CalendarHeatmapSQLAttrs
-): SQLQueryConfig {
+export function buildCalendarHeatmapSQLConfig(attrs: CalendarHeatmapSQLAttrs): SQLQueryConfig {
 	const dialect = attrs.dialect ?? defaultDialect;
 	const dateProcessed = processColumnExpression({ value: attrs.date }, dialect);
 	const valueProcessed = processColumnExpression({ value: attrs.value }, dialect);

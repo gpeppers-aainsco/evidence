@@ -1144,7 +1144,7 @@
 											<!-- Collapse/expand chevron for subtotal rows - appears in the subtotal's dimension column -->
 											{#if isCollapsibleSubtotal && tableColumnIndex === (collapsibleRow.subtotal_level ?? 1) - 1}
 												<ChevronRight
-													class="text-muted-foreground -mt-px mr-0.5 inline-block h-3.5 w-3.5 align-middle transition-transform duration-200 ease-in-out {isGroupCollapsed
+													class="-mt-px mr-0.5 inline-block h-3.5 w-3.5 align-middle text-muted-foreground transition-transform duration-200 ease-in-out {isGroupCollapsed
 														? ''
 														: 'rotate-90'}"
 												/>
@@ -1345,7 +1345,7 @@
 								)}
 								<td class={chevronRowClasses}>
 									{#if hasRowLink}
-										<ChevronRight class="text-muted-foreground inline-block h-4 w-4" />
+										<ChevronRight class="inline-block h-4 w-4 text-muted-foreground" />
 									{/if}
 								</td>
 							{/if}
@@ -1370,7 +1370,7 @@
 
 		{#if loading}
 			<div class="absolute top-1 right-2">
-				<LoaderCircle class="text-muted-foreground h-4 w-4 animate-spin [animation-duration:1s]" />
+				<LoaderCircle class="h-4 w-4 animate-spin text-muted-foreground [animation-duration:1s]" />
 			</div>
 		{/if}
 	</div>

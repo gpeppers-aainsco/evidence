@@ -66,7 +66,7 @@
 			>
 				<PeriodPicker class="mb-4" />
 				<div
-					class="prose dark:prose-invert prose-code:before:content-none prose-code:after:content-none select-text"
+					class="prose select-text dark:prose-invert prose-code:before:content-none prose-code:after:content-none"
 				>
 					<Renderer {tree} validationErrors={data.markdown.validationErrors} />
 				</div>
@@ -74,16 +74,16 @@
 		{:else}
 			<!-- Not logged in and no local connection - render without query support -->
 			<div
-				class="prose dark:prose-invert prose-code:before:content-none prose-code:after:content-none select-text"
+				class="prose select-text dark:prose-invert prose-code:before:content-none prose-code:after:content-none"
 			>
 				<Renderer {tree} validationErrors={data.markdown.validationErrors} />
 			</div>
-			<div class="bg-muted text-muted-foreground mt-8 rounded-lg p-4 text-sm">
+			<div class="mt-8 rounded-lg bg-muted p-4 text-sm text-muted-foreground">
 				<p>
 					<strong>Note:</strong> To enable queries, run
-					<code class="bg-background rounded px-1">evidence login</code> to use your Evidence Studio
+					<code class="rounded bg-background px-1">evidence login</code> to use your Evidence Studio
 					organization's connection, or add a
-					<code class="bg-background rounded px-1">connection.yaml</code> to query your own database directly.
+					<code class="rounded bg-background px-1">connection.yaml</code> to query your own database directly.
 				</p>
 			</div>
 		{/if}

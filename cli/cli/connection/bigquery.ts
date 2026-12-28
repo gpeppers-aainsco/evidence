@@ -7,7 +7,10 @@
 
 import { BigQuery } from '@google-cloud/bigquery';
 import { buildBigQueryClientOptions } from '@evidence/core/connectors/bigquery/client-options';
-import { mapBigQueryColumns, type BigQueryField } from '@evidence/core/connectors/bigquery/map-columns';
+import {
+	mapBigQueryColumns,
+	type BigQueryField
+} from '@evidence/core/connectors/bigquery/map-columns';
 import { normalizeDateRows } from '@evidence/core/connectors/bigquery/normalize-date-rows';
 import { normalizeNumericRows } from '@evidence/core/connectors/bigquery/normalize-numeric-rows';
 import { normalizeSparklineRows } from '@evidence/core/connectors/normalize-sparkline-rows';
@@ -83,9 +86,7 @@ export async function executeBigQueryQuery(
 
 	const columns = mapBigQueryColumns(fields);
 	const dateColumns = new Set(columns.filter((c) => c.jsType === 'date').map((c) => c.name));
-	const numericColumns = new Set(
-		columns.filter((c) => c.jsType === 'number').map((c) => c.name)
-	);
+	const numericColumns = new Set(columns.filter((c) => c.jsType === 'number').map((c) => c.name));
 	normalizeDateRows(rows, dateColumns);
 	normalizeNumericRows(rows, numericColumns);
 	normalizeSparklineRows(rows, columns);

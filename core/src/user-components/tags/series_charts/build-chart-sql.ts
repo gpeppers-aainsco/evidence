@@ -54,9 +54,7 @@ export function buildChartSQLConfig(attrs: ChartSQLAttrs): SQLQueryConfig {
 	const seriesProcessed = attrs.series
 		? processColumnExpression({ value: attrs.series }, dialect)
 		: null;
-	const sizeProcessed = attrs.size
-		? processColumnExpression({ value: attrs.size }, dialect)
-		: null;
+	const sizeProcessed = attrs.size ? processColumnExpression({ value: attrs.size }, dialect) : null;
 
 	const xColumnName = xProcessed?.alias;
 

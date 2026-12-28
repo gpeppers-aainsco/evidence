@@ -43,7 +43,7 @@
 
 <div class="flex h-full flex-col">
 	<button
-		class="text-foreground/80 flex shrink-0 cursor-pointer items-center gap-0.5 text-left text-sm"
+		class="flex shrink-0 cursor-pointer items-center gap-0.5 text-left text-sm text-foreground/80"
 		onclick={() => (isOpen = !isOpen)}
 	>
 		<ChevronRightIcon

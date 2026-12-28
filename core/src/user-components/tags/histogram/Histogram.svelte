@@ -489,7 +489,7 @@
 
 		<div class="absolute top-2 right-2">
 			<LoaderCircle
-				class="text-muted-foreground animate-spin [animation-duration:1s] {loading
+				class="animate-spin text-muted-foreground [animation-duration:1s] {loading
 					? 'opacity-100'
 					: 'opacity-0'} h-4 w-4 transition-opacity duration-500"
 			/>
@@ -502,11 +502,11 @@
 			)}
 			{@const totalBins = Object.values(groupedData).reduce((sum, data) => sum + data.length, 0)}
 			<div class="group absolute top-0.5 right-0">
-				<div class="bg-background rounded-sm p-0.5">
-					<InfoIcon class="text-muted-foreground/60 h-3.5 w-3.5" />
+				<div class="rounded-sm bg-background p-0.5">
+					<InfoIcon class="h-3.5 w-3.5 text-muted-foreground/60" />
 				</div>
 				<div
-					class="bg-background text-foreground absolute top-0 right-0 z-10 hidden w-44 rounded-md p-1.5 text-[10px] shadow-md group-hover:block"
+					class="absolute top-0 right-0 z-10 hidden w-44 rounded-md bg-background p-1.5 text-[10px] text-foreground shadow-md group-hover:block"
 				>
 					{t('sampling.bins_of_total', {
 						pct: Math.round((shownBins / totalBins) * 100),

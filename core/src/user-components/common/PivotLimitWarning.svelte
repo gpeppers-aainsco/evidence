@@ -35,8 +35,8 @@
 		<Alert.Description class="text-[11px] leading-tight">
 			{#if showRowWarning && columnLimitExceeded}
 				Table exceeds 100,000 row limit — pivoting and subtotals disabled. Also exceeds the 500
-				column limit{estimatedColumns ? ` (${estimatedColumns} columns)` : ''} — pivots converted to
-				regular columns. Add filters to reduce the result size.
+				column limit{estimatedColumns ? ` (${estimatedColumns} columns)` : ''} — pivots converted to regular
+				columns. Add filters to reduce the result size.
 			{:else if showRowWarning}
 				Table exceeds 100,000 row limit — pivoting and subtotals disabled. Add filters or reduce
 				dimensions to bring the result under 100,000 rows.

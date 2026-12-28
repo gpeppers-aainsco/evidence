@@ -136,10 +136,8 @@ export class SandboxRuntimeErrorsContext {
 	 * fresh state".
 	 */
 	register(componentId: string, componentType: string): ComponentErrorSource {
-		const source = new ComponentErrorSource(
-			componentId,
-			componentType,
-			(entry) => this.#onReport?.(entry)
+		const source = new ComponentErrorSource(componentId, componentType, (entry) =>
+			this.#onReport?.(entry)
 		);
 		this.#sources.set(componentId, source);
 		return source;

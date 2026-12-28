@@ -103,10 +103,7 @@ describe('resolveTooltipFields', () => {
 
 	it('uses the user-provided label when present, otherwise the derived display alias', () => {
 		const { fields } = resolveTooltipFields(
-			[
-				{ value: 'sum(share)', label: 'Market Share' },
-				{ value: 'sum(pt_chg)' }
-			],
+			[{ value: 'sum(share)', label: 'Market Share' }, { value: 'sum(pt_chg)' }],
 			defaultDialect
 		);
 		expect(fields[0].label).toBe('Market Share');
@@ -115,10 +112,7 @@ describe('resolveTooltipFields', () => {
 	});
 
 	it('emits actual SELECT-ready SQL for each column', () => {
-		const { columns } = resolveTooltipFields(
-			[{ value: 'sum(share)' }],
-			defaultDialect
-		);
+		const { columns } = resolveTooltipFields([{ value: 'sum(share)' }], defaultDialect);
 		expect(columns[0].sqlWithAlias).toMatch(/sum\(share\)\s+AS\s+/i);
 		expect(columns[0].hasAgg).toBe(true);
 	});

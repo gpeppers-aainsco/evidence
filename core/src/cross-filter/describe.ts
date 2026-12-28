@@ -41,7 +41,7 @@ export function describeRange(range: CrossFilterRange, grain?: CrossFilterGrain)
 		return describeNumberRange(range.from, range.to);
 	}
 	const lastIncluded = range.exclusiveEnd
-		? dateBucketStartBefore(range.to, grain ?? 'day') ?? range.to
+		? (dateBucketStartBefore(range.to, grain ?? 'day') ?? range.to)
 		: range.to;
 	const dates = describeDateRange(range.from, lastIncluded, grain);
 	if (dates) return dates;

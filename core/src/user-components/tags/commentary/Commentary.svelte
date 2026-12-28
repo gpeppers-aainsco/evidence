@@ -296,10 +296,10 @@
 		<div role="alert" class="text-xs text-red-500">{scopeError}</div>
 	{:else if bucket?.isLoading}
 		<div class="animate-pulse">
-			<div class="bg-muted mb-2 h-6 w-3/4 rounded"></div>
+			<div class="mb-2 h-6 w-3/4 rounded bg-muted"></div>
 			<div class="flex items-center gap-2">
-				<div class="bg-muted h-4 w-4 rounded-full"></div>
-				<div class="bg-muted h-4 w-1/2 rounded"></div>
+				<div class="h-4 w-4 rounded-full bg-muted"></div>
+				<div class="h-4 w-1/2 rounded bg-muted"></div>
 			</div>
 		</div>
 	{:else if bucket}
@@ -312,9 +312,9 @@
 				bind:innerHTML={bucket.text}
 				contenteditable
 				oninput={handleInput}
-				class="prose focus:outline-primary mb-2 min-h-[1em] resize-y p-0 text-base
-				shadow-none focus:outline-offset-4 {style === 'quote'
-					? 'border-muted-foreground/50 border-l-2 pl-2'
+				class="prose mb-2 min-h-[1em] resize-y p-0 text-base shadow-none
+				focus:outline-offset-4 focus:outline-primary {style === 'quote'
+					? 'border-l-2 border-muted-foreground/50 pl-2'
 					: ''} {!bucket.text?.trim()
 					? 'after:text-muted-foreground after:italic after:content-[attr(data-placeholder)]'
 					: ''}"
@@ -324,7 +324,7 @@
 		{:else if bucket.text}
 			<div
 				class="prose mb-2 min-h-[1em] {style === 'quote'
-					? 'border-muted-foreground/50 border-l-2 pl-2'
+					? 'border-l-2 border-muted-foreground/50 pl-2'
 					: ''} p-0 text-base shadow-none"
 			>
 				{@html DOMPurify.sanitize(bucket.text)}
@@ -332,7 +332,7 @@
 		{:else if canEdit}
 			<Button
 				variant="link"
-				class="text-muted-foreground mb-2 h-6 justify-start p-0 text-base font-normal italic hover:no-underline"
+				class="mb-2 h-6 justify-start p-0 text-base font-normal text-muted-foreground italic hover:no-underline"
 				onclick={focusEditor}
 			>
 				{placeholder}
@@ -351,7 +351,7 @@
 						: 'flex print:hidden'}"
 		>
 			{#if bucket.isSaving}
-				<div class="text-muted-foreground text-xs" in:fade>{t('commentary.saving')}</div>
+				<div class="text-xs text-muted-foreground" in:fade>{t('commentary.saving')}</div>
 			{:else if bucket.createdAt}
 				<div class="group flex items-center">
 					{#each bucket.commentUsers as user, i}
@@ -370,14 +370,14 @@
 							</Tooltip.Trigger>
 							<Tooltip.Content class="evidence-page-theme">
 								{user.name}
-								<div class="text-muted-foreground text-xs">
+								<div class="text-xs text-muted-foreground">
 									{timeAgo(user.createdAt)}
 								</div>
 							</Tooltip.Content>
 						</Tooltip.Root>
 					{/each}
 				</div>
-				<div class="text-muted-foreground text-xs" in:fade>
+				<div class="text-xs text-muted-foreground" in:fade>
 					<Tooltip.Root>
 						<Tooltip.Trigger>
 							{t('commentary.edited', { time_ago: timeAgo(bucket.createdAt) })}
@@ -397,7 +397,7 @@
 					{:else}
 						<Button
 							variant="link"
-							class="text-muted-foreground mr-2 h-4 p-0 text-xs"
+							class="mr-2 h-4 p-0 text-xs text-muted-foreground"
 							onclick={cancelEdit}>{t('common.cancel')}</Button
 						>
 						{#if bucket.savedText !== bucket.text}

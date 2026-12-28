@@ -175,7 +175,12 @@ describe('generateSelectedColumnTable: column groups with hidden link columns', 
 		const unifiedColumns = makeUnifiedColumns(true);
 		const selectedColumns = ['category', 'date', '__link_category', 'total_sales', 'transactions'];
 
-		const result = generateSelectedColumnTable(sampleData, columnTypes, unifiedColumns, selectedColumns);
+		const result = generateSelectedColumnTable(
+			sampleData,
+			columnTypes,
+			unifiedColumns,
+			selectedColumns
+		);
 
 		// Hidden columns should be filtered out
 		expect(result.columns).not.toContain('__link_category');
@@ -203,12 +208,22 @@ describe('generateSelectedColumnTable: column groups with hidden link columns', 
 			['transactions', 'number']
 		]);
 		const dataNoLink = sampleData.map(({ __link_category: _, ...rest }) => rest);
-		const resultNoLink = generateSelectedColumnTable(dataNoLink, ctNoLink, unifiedNoLink, selectedNoLink);
+		const resultNoLink = generateSelectedColumnTable(
+			dataNoLink,
+			ctNoLink,
+			unifiedNoLink,
+			selectedNoLink
+		);
 
 		// With link
 		const unifiedWithLink = makeUnifiedColumns(true);
 		const selectedWithLink = ['category', 'date', '__link_category', 'total_sales', 'transactions'];
-		const resultWithLink = generateSelectedColumnTable(sampleData, columnTypes, unifiedWithLink, selectedWithLink);
+		const resultWithLink = generateSelectedColumnTable(
+			sampleData,
+			columnTypes,
+			unifiedWithLink,
+			selectedWithLink
+		);
 
 		// Visible columns should be identical
 		expect(resultWithLink.columns).toEqual(resultNoLink.columns);

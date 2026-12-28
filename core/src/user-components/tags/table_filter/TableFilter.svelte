@@ -413,13 +413,13 @@
 											>
 												<span class="text-sm">{getColumnLabel(column.name)}</span>
 												{#if colType === 'date'}
-													<Calendar class="text-muted-foreground/30 size-4" />
+													<Calendar class="size-4 text-muted-foreground/30" />
 												{:else if colType === 'number'}
-													<Hash class="text-muted-foreground/30 size-4" />
+													<Hash class="size-4 text-muted-foreground/30" />
 												{:else if colType === 'boolean'}
-													<ToggleLeft class="text-muted-foreground/30 size-4" />
+													<ToggleLeft class="size-4 text-muted-foreground/30" />
 												{:else}
-													<Type class="text-muted-foreground/30 size-4" />
+													<Type class="size-4 text-muted-foreground/30" />
 												{/if}
 											</Command.Item>
 										{/each}
@@ -433,7 +433,7 @@
 												class="flex items-center justify-between"
 											>
 												<span class="text-sm">{getColumnLabel(column.name)}</span>
-												<Calendar class="text-muted-foreground/30 size-4" />
+												<Calendar class="size-4 text-muted-foreground/30" />
 											</Command.Item>
 										{/each}
 										{#each groupedColumns.strings as column (column.name)}
@@ -444,7 +444,7 @@
 												class="flex items-center justify-between"
 											>
 												<span class="text-sm">{getColumnLabel(column.name)}</span>
-												<Type class="text-muted-foreground/30 size-4" />
+												<Type class="size-4 text-muted-foreground/30" />
 											</Command.Item>
 										{/each}
 										{#each groupedColumns.booleans as column (column.name)}
@@ -455,7 +455,7 @@
 												class="flex items-center justify-between"
 											>
 												<span class="text-sm">{getColumnLabel(column.name)}</span>
-												<ToggleLeft class="text-muted-foreground/30 size-4" />
+												<ToggleLeft class="size-4 text-muted-foreground/30" />
 											</Command.Item>
 										{/each}
 
@@ -467,7 +467,7 @@
 												class="flex items-center justify-between gap-2"
 											>
 												<span class="text-sm">{getColumnLabel(column.name)}</span>
-												<Hash class="text-muted-foreground/30 size-4" />
+												<Hash class="size-4 text-muted-foreground/30" />
 											</Command.Item>
 										{/each}
 									{/if}

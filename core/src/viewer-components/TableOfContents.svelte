@@ -171,7 +171,7 @@
 	<nav>
 		<p
 			class={cn(
-				'text-primary sticky top-0 flex items-center gap-1.5 pb-2 text-xs font-medium tracking-wide',
+				'sticky top-0 flex items-center gap-1.5 pb-2 text-xs font-medium tracking-wide text-primary',
 				backgroundColor
 			)}
 		>
@@ -193,13 +193,13 @@
 			</svg>
 			{t('toc.on_this_page')}
 		</p>
-		<div class="text-muted-foreground flex flex-col text-xs font-normal">
+		<div class="flex flex-col text-xs font-normal text-muted-foreground">
 			{#each headings as heading (heading.id)}
 				{#if heading.level === 1}
 					<a
 						href="#{heading.id}"
 						class={cn(
-							'text-muted-foreground sticky top-6 pt-6 pb-1 font-medium tracking-wide underline-offset-1 first:pt-3 hover:underline',
+							'sticky top-6 pt-6 pb-1 font-medium tracking-wide text-muted-foreground underline-offset-1 first:pt-3 hover:underline',
 							backgroundColor
 						)}
 					>

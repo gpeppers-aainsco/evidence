@@ -38,11 +38,11 @@
 
 <div
 	class={cn(
-		'gap-report flex size-full shrink-0 flex-col *:w-auto print:h-auto',
+		'flex size-full shrink-0 flex-col gap-report *:w-auto print:h-auto',
 		// Apply card styling when card is enabled and page cards are enabled
 		card &&
 			pageSettings.cards &&
-			'bg-background p-card-pad rounded-md border shadow-xs print:shadow-none',
+			'rounded-md border bg-background p-card-pad shadow-xs print:shadow-none',
 		// Flush density: child corners/borders are driven by base.css rules
 		// (vertical never wraps, so pure first/last-child CSS suffices)
 		isFlush && !card && 'flush-stack'

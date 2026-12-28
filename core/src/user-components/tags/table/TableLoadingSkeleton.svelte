@@ -10,31 +10,31 @@
 </script>
 
 <thead>
-	<tr class="border-foreground/40 dark:border-foreground/40 border-b">
+	<tr class="border-b border-foreground/40 dark:border-foreground/40">
 		<th
-			class="text-foreground bg-background sticky top-0 py-1 pr-3 pl-1.5 text-left font-medium whitespace-nowrap"
+			class="sticky top-0 bg-background py-1 pr-3 pl-1.5 text-left font-medium whitespace-nowrap text-foreground"
 		>
-			<span class="bg-muted/60 inline-flex w-24 animate-pulse items-end rounded text-transparent"
+			<span class="inline-flex w-24 animate-pulse items-end rounded bg-muted/60 text-transparent"
 				>&nbsp;</span
 			>
 		</th>
 		<th
-			class="text-foreground bg-background sticky top-0 px-3 py-1 text-left font-medium whitespace-nowrap"
+			class="sticky top-0 bg-background px-3 py-1 text-left font-medium whitespace-nowrap text-foreground"
 		>
-			<span class="bg-muted/60 inline-flex w-28 animate-pulse items-end rounded text-transparent"
+			<span class="inline-flex w-28 animate-pulse items-end rounded bg-muted/60 text-transparent"
 				>&nbsp;</span
 			>
 		</th>
 		<th
-			class="text-foreground bg-background sticky top-0 py-1 pr-1.5 pl-3 text-left font-medium whitespace-nowrap"
+			class="sticky top-0 bg-background py-1 pr-1.5 pl-3 text-left font-medium whitespace-nowrap text-foreground"
 		>
-			<span class="bg-muted/60 inline-flex w-20 animate-pulse items-end rounded text-transparent"
+			<span class="inline-flex w-20 animate-pulse items-end rounded bg-muted/60 text-transparent"
 				>&nbsp;</span
 			>
 		</th>
 		{#if hasLink}
 			<th
-				class="text-foreground bg-background sticky top-0 w-8 py-1 pr-1.5 pl-2 text-center font-medium whitespace-nowrap"
+				class="sticky top-0 w-8 bg-background py-1 pr-1.5 pl-2 text-center font-medium whitespace-nowrap text-foreground"
 			></th>
 		{/if}
 	</tr>
@@ -43,23 +43,20 @@
 <tbody>
 	{#each Array.from({ length: rowCount }) as _}
 		<tr
-			class="{rowLines ? 'border-border border-b' : 'border-0'} {rowShading ? 'even:bg-muted' : ''}"
+			class="{rowLines ? 'border-b border-border' : 'border-0'} {rowShading ? 'even:bg-muted' : ''}"
 		>
 			<td class="py-1 pr-3 pl-1.5 align-middle whitespace-nowrap">
-				<span
-					class="bg-muted inline animate-pulse rounded px-10 align-middle text-transparent"
+				<span class="inline animate-pulse rounded bg-muted px-10 align-middle text-transparent"
 					>&nbsp;</span
 				>
 			</td>
 			<td class="px-3 py-1 align-middle whitespace-nowrap">
-				<span
-					class="bg-muted inline animate-pulse rounded px-12 align-middle text-transparent"
+				<span class="inline animate-pulse rounded bg-muted px-12 align-middle text-transparent"
 					>&nbsp;</span
 				>
 			</td>
 			<td class="py-1 pr-1.5 pl-3 align-middle whitespace-nowrap">
-				<span
-					class="bg-muted inline animate-pulse rounded px-8 align-middle text-transparent"
+				<span class="inline animate-pulse rounded bg-muted px-8 align-middle text-transparent"
 					>&nbsp;</span
 				>
 			</td>

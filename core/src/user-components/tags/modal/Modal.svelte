@@ -155,7 +155,7 @@
 				</Dialog.Header>
 				<div class="flex-1 overflow-y-auto py-4">
 					<div
-						class="prose dark:prose-invert prose-code:before:content-none prose-code:after:content-none max-w-none overflow-x-auto [&_.component-wrapper]:mb-4"
+						class="prose max-w-none overflow-x-auto dark:prose-invert prose-code:before:content-none prose-code:after:content-none [&_.component-wrapper]:mb-4"
 					>
 						{#if children}
 							{@render children()}
@@ -198,7 +198,7 @@
 				</Drawer.Header>
 				<div class="flex-1 overflow-y-auto px-4 pb-4">
 					<div
-						class="prose dark:prose-invert prose-code:before:content-none prose-code:after:content-none max-w-none overflow-x-auto [&_.component-wrapper]:mb-4"
+						class="prose max-w-none overflow-x-auto dark:prose-invert prose-code:before:content-none prose-code:after:content-none [&_.component-wrapper]:mb-4"
 					>
 						{#if children}
 							{@render children()}

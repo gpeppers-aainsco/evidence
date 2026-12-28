@@ -74,7 +74,7 @@
 	 wherever it's embedded in a smaller-font host (e.g. the AI chat at 12.5px).
 	 On report pages the host is 16px, so this resolves to the same value. -->
 <div
-	class="*:space-y-block-gap font-sans"
+	class="font-sans *:space-y-block-gap"
 	style="font-size: calc(var(--theme-font-scale, 1) * 1em);"
 	data-markdoc-content
 	bind:this={rootEl}

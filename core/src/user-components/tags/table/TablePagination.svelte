@@ -40,7 +40,7 @@
 </script>
 
 <div class="flex items-center justify-between pl-1">
-	<div class="text-muted-foreground text-xs">
+	<div class="text-xs text-muted-foreground">
 		{#if totalRows !== 0}
 			{@const start = formatValue(page * pageSize + 1, 'num0')}
 			{@const end = formatValue(Math.min((page + 1) * pageSize, totalRows ?? Infinity), 'num0')}
@@ -76,7 +76,7 @@
 			}}
 		/>
 
-		<span class="text-muted-foreground px-1 text-xs whitespace-nowrap">
+		<span class="px-1 text-xs whitespace-nowrap text-muted-foreground">
 			{#if typeof totalPages !== 'undefined'}
 				{t('table.page_of', {
 					page: formatValue(page + 1, 'num0'),

@@ -73,7 +73,7 @@
 		<div class="relative mt-auto mb-3 pb-1">
 			{#if IconComponent}
 				<div class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2">
-					<IconComponent class="text-muted-foreground h-4 w-4" />
+					<IconComponent class="h-4 w-4 text-muted-foreground" />
 				</div>
 			{/if}
 			<Input

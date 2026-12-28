@@ -69,7 +69,7 @@
 	{:else}
 		<!-- Lightweight placeholder that maintains layout -->
 		<div
-			class="bg-muted/10 inline-block rounded-sm"
+			class="inline-block rounded-sm bg-muted/10"
 			style="width: {width}px; height: {height}px;"
 		></div>
 	{/if}

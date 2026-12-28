@@ -160,23 +160,17 @@ describe('Conditional isResolved logic', () => {
 
 	describe('If without Else', () => {
 		it('returns false when condition is loading', () => {
-			const conditions: Condition[] = [
-				{ id: 'if-1', tag: 'if', condition: () => undefined }
-			];
+			const conditions: Condition[] = [{ id: 'if-1', tag: 'if', condition: () => undefined }];
 			expect(isResolved(conditions)).toBe(false);
 		});
 
 		it('returns true when condition is true', () => {
-			const conditions: Condition[] = [
-				{ id: 'if-1', tag: 'if', condition: () => true }
-			];
+			const conditions: Condition[] = [{ id: 'if-1', tag: 'if', condition: () => true }];
 			expect(isResolved(conditions)).toBe(true);
 		});
 
 		it('returns true when condition is false (nothing renders)', () => {
-			const conditions: Condition[] = [
-				{ id: 'if-1', tag: 'if', condition: () => false }
-			];
+			const conditions: Condition[] = [{ id: 'if-1', tag: 'if', condition: () => false }];
 			expect(isResolved(conditions)).toBe(true);
 		});
 	});
@@ -187,9 +181,7 @@ describe('Conditional isResolved logic', () => {
 		});
 
 		it('handles condition without function', () => {
-			const conditions: Condition[] = [
-				{ id: 'if-1', tag: 'if', condition: undefined }
-			];
+			const conditions: Condition[] = [{ id: 'if-1', tag: 'if', condition: undefined }];
 			// condition?.() returns undefined → still loading
 			expect(isResolved(conditions)).toBe(false);
 		});

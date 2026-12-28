@@ -368,7 +368,7 @@
 
 		<div class="absolute top-2 right-2">
 			<LoaderCircle
-				class="text-muted-foreground animate-spin [animation-duration:1s] {loading
+				class="animate-spin text-muted-foreground [animation-duration:1s] {loading
 					? 'opacity-100'
 					: 'opacity-0'} h-4 w-4 transition-opacity duration-500"
 			/>

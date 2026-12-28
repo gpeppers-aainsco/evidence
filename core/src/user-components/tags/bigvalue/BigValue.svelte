@@ -310,7 +310,7 @@
 				<span class="inline">
 					<LoaderCircle
 						class={cn(
-							'text-muted-foreground inline-block animate-spin [animation-duration:1s]',
+							'inline-block animate-spin text-muted-foreground [animation-duration:1s]',
 							textSizeConfig.loaderClass
 						)}
 					/>

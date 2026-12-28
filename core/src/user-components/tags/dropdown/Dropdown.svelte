@@ -515,7 +515,7 @@
 		>
 			<Select.Trigger
 				{id}
-				class="bg-input-surface hover:bg-accent/30 justify-end"
+				class="justify-end bg-input-surface hover:bg-accent/30"
 				disabled={loading || Boolean(error)}
 			/>
 
@@ -540,7 +540,7 @@
 								autofocus
 							/>
 							<div class="absolute top-0 left-0 flex h-full items-center justify-center">
-								<SearchIcon class="text-muted-foreground ml-2 h-4 w-4" />
+								<SearchIcon class="ml-2 h-4 w-4 text-muted-foreground" />
 							</div>
 						</div>
 						<Separator orientation="horizontal" class="my-1" />
@@ -548,7 +548,7 @@
 				{/if}
 
 				{#if filteredOptions.length === 0}
-					<div class="text-muted-foreground px-2 py-1.5 text-sm">{t('dropdown.no_options')}</div>
+					<div class="px-2 py-1.5 text-sm text-muted-foreground">{t('dropdown.no_options')}</div>
 				{:else}
 					<div class="max-h-[300px] overflow-y-auto">
 						<Virtualizer
@@ -593,7 +593,7 @@
 		>
 			<div class="flex min-w-0 flex-1 items-center gap-2">
 				{#if IconComponent}
-					<IconComponent class="text-muted-foreground mr-1 size-3.5 shrink-0" />
+					<IconComponent class="mr-1 size-3.5 shrink-0 text-muted-foreground" />
 				{/if}
 				{#if multiple && Array.isArray(selected)}
 					<div
@@ -613,7 +613,7 @@
 									<span
 										class="flex h-full w-0 shrink-0 items-center justify-center overflow-hidden opacity-0 transition-all group-hover:w-5 group-hover:opacity-100"
 									>
-										<XIcon class="text-muted-foreground ml-1.5 size-4" />
+										<XIcon class="ml-1.5 size-4 text-muted-foreground" />
 									</span>
 								</Badge>
 							</button>
@@ -625,7 +625,7 @@
 						{/if}
 						{#if selected.length === 0}
 							<div
-								class="text-muted-foreground pointer-events-none block h-full max-w-full items-center justify-center truncate"
+								class="pointer-events-none block h-full max-w-full items-center justify-center truncate text-muted-foreground"
 								in:fade={{ delay: 300, duration: 200 }}
 							>
 								{placeholder}
@@ -633,16 +633,16 @@
 						{/if}
 					</div>
 				{:else if !multiple && !Array.isArray(selected) && selected}
-					<Ellipsis class="text-foreground min-w-0 flex-1">
+					<Ellipsis class="min-w-0 flex-1 text-foreground">
 						{selected.label ?? selected.value}
 					</Ellipsis>
 				{:else if placeholder}
-					<span class="text-muted-foreground block truncate">{placeholder}</span>
+					<span class="block truncate text-muted-foreground">{placeholder}</span>
 				{/if}
 			</div>
 
 			<LoaderCircle
-				class="text-muted-foreground animate-spin [animation-duration:1s] {loading
+				class="animate-spin text-muted-foreground [animation-duration:1s] {loading
 					? 'opacity-100'
 					: 'opacity-0'} h-4 w-4 transition-opacity duration-500"
 			/>

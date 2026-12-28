@@ -44,13 +44,6 @@ export default defineConfig({
 	},
 	ssr: {
 		// Bundle packages with Svelte components during SSR so they're processed properly
-		noExternal: [
-			'@evidence/core',
-			/svelte/,
-			'virtua',
-			'echarts',
-			'bits-ui',
-			'runed'
-		]
+		noExternal: ['@evidence/core', /svelte/, 'virtua', 'echarts', 'bits-ui', 'runed']
 	}
 });

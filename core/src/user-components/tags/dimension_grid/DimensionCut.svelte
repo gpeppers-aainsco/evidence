@@ -39,13 +39,13 @@
 		<div class="flex min-w-0 flex-1 items-center justify-between">
 			<span class="truncate font-medium" title={dimension}>{title}</span>
 			{#if metricLabel}
-				<span class="text-muted-foreground truncate text-right">{metricLabel}</span>
+				<span class="truncate text-right text-muted-foreground">{metricLabel}</span>
 			{/if}
 		</div>
 		{#if hasSelections}
 			<button
 				type="button"
-				class="text-muted-foreground hover:text-foreground ml-2 shrink-0 text-xs underline"
+				class="ml-2 shrink-0 text-xs text-muted-foreground underline hover:text-foreground"
 				onclick={onClear}
 			>
 				{t('common.clear')}
@@ -56,7 +56,7 @@
 	<!-- Values -->
 	<div class="overflow-clip">
 		{#if rows.length === 0}
-			<div class="text-muted-foreground py-2 text-center">{t('dimension_grid.no_values')}</div>
+			<div class="py-2 text-center text-muted-foreground">{t('dimension_grid.no_values')}</div>
 		{:else}
 			{#each rows as row (row.dimension_value)}
 				<div animate:flip={{ duration: 300 }} style="will-change: transform;">

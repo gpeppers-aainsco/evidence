@@ -47,9 +47,11 @@ describe('ensureSessionResolved', () => {
 	});
 
 	it('fetches and caches session', async () => {
-		const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-			new Response(JSON.stringify({ sealedSession: 'new-session' }), { status: 200 })
-		);
+		const fetchSpy = vi
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(JSON.stringify({ sealedSession: 'new-session' }), { status: 200 })
+			);
 
 		const creds = makeCredentials();
 		const result = await ensureSessionResolved(creds, STUDIO_HOST);
@@ -63,9 +65,11 @@ describe('ensureSessionResolved', () => {
 	});
 
 	it('cache hit on second call', async () => {
-		const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-			new Response(JSON.stringify({ sealedSession: 'cached' }), { status: 200 })
-		);
+		const fetchSpy = vi
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(JSON.stringify({ sealedSession: 'cached' }), { status: 200 })
+			);
 
 		await ensureSessionResolved(makeCredentials(), STUDIO_HOST);
 		const result = await ensureSessionResolved(makeCredentials(), STUDIO_HOST);
@@ -98,9 +102,7 @@ describe('ensureSessionResolved', () => {
 		vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('network error'));
 
 		const creds = makeCredentials({ fromEnv: true });
-		await expect(ensureSessionResolved(creds, STUDIO_HOST)).rejects.toThrow(
-			'EVIDENCE_AUTH_TOKEN'
-		);
+		await expect(ensureSessionResolved(creds, STUDIO_HOST)).rejects.toThrow('EVIDENCE_AUTH_TOKEN');
 	});
 
 	it('logs warning for file-based credentials on failure', async () => {
@@ -125,10 +127,9 @@ describe('ensureSessionResolved', () => {
 
 	it('tracks rotated refresh token from server response', async () => {
 		vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-			new Response(
-				JSON.stringify({ sealedSession: 'new-sess', refreshToken: 'rt_rotated' }),
-				{ status: 200 }
-			)
+			new Response(JSON.stringify({ sealedSession: 'new-sess', refreshToken: 'rt_rotated' }), {
+				status: 200
+			})
 		);
 
 		const creds = makeCredentials({ fromEnv: false });

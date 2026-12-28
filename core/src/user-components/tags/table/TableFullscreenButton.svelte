@@ -19,7 +19,7 @@
 	<Tooltip.Root ignoreNonKeyboardFocus>
 		<Tooltip.Trigger
 			class={cn(
-				buttonVariants({ variant: 'ghost', size: 'icon', class: 'text-muted-foreground size-6' })
+				buttonVariants({ variant: 'ghost', size: 'icon', class: 'size-6 text-muted-foreground' })
 			)}
 			{onclick}
 			aria-label={expanded ? t('table.exit_fullscreen') : t('table.expand')}

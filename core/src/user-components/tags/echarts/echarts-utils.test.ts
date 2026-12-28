@@ -518,10 +518,7 @@ describe('withAutoTimeAxisLabelThinning', () => {
 		return month;
 	};
 
-	const timeAxisOptions = (
-		customValues: number[],
-		seriesType: 'line' | 'bar'
-	): EChartsOption => ({
+	const timeAxisOptions = (customValues: number[], seriesType: 'line' | 'bar'): EChartsOption => ({
 		grid: { left: 3, right: 3, bottom: 27 },
 		xAxis: {
 			type: 'time',
@@ -554,7 +551,10 @@ describe('withAutoTimeAxisLabelThinning', () => {
 	it('bar charts get the same thinning as lines — time axes never auto-rotate', () => {
 		// Identical geometry, both mark types: the strategy must not differ.
 		const values = monthlyTimestamps(2024, 12);
-		const barLayout = withAutoTimeAxisLabelThinning(timeAxisOptions(values, 'bar'), createNode(300));
+		const barLayout = withAutoTimeAxisLabelThinning(
+			timeAxisOptions(values, 'bar'),
+			createNode(300)
+		);
 		const lineLayout = withAutoTimeAxisLabelThinning(
 			timeAxisOptions(values, 'line'),
 			createNode(300)
@@ -581,10 +581,7 @@ describe('withAutoTimeAxisLabelThinning', () => {
 
 	it('leaves everything untouched when all labels fit horizontally', () => {
 		const values = monthlyTimestamps(2024, 12);
-		const layout = withAutoTimeAxisLabelThinning(
-			timeAxisOptions(values, 'line'),
-			createNode(1200)
-		);
+		const layout = withAutoTimeAxisLabelThinning(timeAxisOptions(values, 'line'), createNode(1200));
 
 		expect(getCustomValues(layout.options)).toEqual(values);
 		expect(getAxisLabel(layout.options).rotate).toBeUndefined();

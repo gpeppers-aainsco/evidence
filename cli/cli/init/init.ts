@@ -187,7 +187,14 @@ export async function runInit(options: RunInitOptions): Promise<RunInitResult> {
 		GITIGNORE_ENTRIES.map((e) => e + '\n').join(''),
 		'utf-8'
 	);
-	await writeFile(path.join(projectRoot, 'access.yaml'), serializeAccessState({ project: { restricted: true, grants: { users: [], groups: [] } }, pages: [] }), 'utf-8');
+	await writeFile(
+		path.join(projectRoot, 'access.yaml'),
+		serializeAccessState({
+			project: { restricted: true, grants: { users: [], groups: [] } },
+			pages: []
+		}),
+		'utf-8'
+	);
 
 	const warehouse = options.warehouse ?? null;
 	if (warehouse) {

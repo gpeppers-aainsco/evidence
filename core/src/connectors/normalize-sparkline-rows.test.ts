@@ -53,9 +53,7 @@ describe('normalizeSparklineRows', () => {
 
 	it('is a no-op when there are no sparkline columns', () => {
 		const rows = [{ a: 1 }];
-		normalizeSparklineRows(rows, [
-			{ name: 'a', clickhouseType: 'INT64', jsType: 'number' }
-		]);
+		normalizeSparklineRows(rows, [{ name: 'a', clickhouseType: 'INT64', jsType: 'number' }]);
 		expect(rows[0]).toEqual({ a: 1 });
 	});
 

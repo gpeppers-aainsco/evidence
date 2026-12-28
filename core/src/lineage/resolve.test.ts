@@ -20,7 +20,10 @@ describe('resolveReference', () => {
 	});
 
 	it('resolves a direct model name', () => {
-		const result = resolveReference('monthly_summary', ctx({ modelNames: new Set(['monthly_summary']) }));
+		const result = resolveReference(
+			'monthly_summary',
+			ctx({ modelNames: new Set(['monthly_summary']) })
+		);
 		expect(result.status).toBe('resolved');
 		expect(result.type).toBe('model');
 	});
@@ -173,10 +176,7 @@ describe('resolveAllReferences', () => {
 	});
 
 	it('correctly identifies dynamic references', () => {
-		const results = resolveAllReferences(
-			['{{dropdown.selected}}'],
-			ctx()
-		);
+		const results = resolveAllReferences(['{{dropdown.selected}}'], ctx());
 		expect(results[0].status).toBe('dynamic');
 		expect(results[0].type).toBe('unknown');
 	});

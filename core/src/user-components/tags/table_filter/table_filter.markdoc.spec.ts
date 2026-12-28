@@ -33,7 +33,11 @@ const everyOperatorCondition: FilterCondition[] = [
 		value: 100,
 		maxValue: 200
 	})),
-	...BOOLEAN_OPERATORS.map((operator) => ({ type: 'boolean' as const, operator, value: true })),
+	...BOOLEAN_OPERATORS.map((operator) => ({
+		type: 'boolean' as const,
+		operator,
+		value: true
+	})),
 	...DATE_OPERATORS.map((operator) => ({
 		type: 'date' as const,
 		operator,
@@ -213,7 +217,11 @@ describe('table filter URL state', () => {
 						columnId: 'category',
 						conditions: [
 							{ type: 'string', operator: 'is', value: 'Electronics' },
-							{ type: 'string', operator: 'in', value: ['Electronics', 'Home'] },
+							{
+								type: 'string',
+								operator: 'in',
+								value: ['Electronics', 'Home']
+							},
 							{ type: 'number', operator: 'greater_than', value: 100 },
 							{ type: 'boolean', operator: 'is', value: true },
 							{
@@ -306,10 +314,20 @@ describe('table filter URL state', () => {
 			active: true,
 			conjunction: 'AND',
 			filters: [
-				{ columnId: 'category', conditions: [{ type: 'string', operator: 'in', value: ['Home'] }] },
+				{
+					columnId: 'category',
+					conditions: [{ type: 'string', operator: 'in', value: ['Home'] }]
+				},
 				{
 					columnId: 'total_sales',
-					conditions: [{ type: 'number', operator: 'not_between', value: 100, maxValue: 200 }]
+					conditions: [
+						{
+							type: 'number',
+							operator: 'not_between',
+							value: 100,
+							maxValue: 200
+						}
+					]
 				},
 				{
 					columnId: 'order_date',
@@ -461,7 +479,12 @@ describe('table filter summary', () => {
 		});
 		const page =
 			'{% table_filter id="f" data="demo.orders" columns=["org","member"] labels=["{{ $translations.filter.organization }}","{{ $translations.filter.member }}"] /%}';
-		const context = { filters, metadata: undefined, trees: undefined, inlineQueries: undefined };
+		const context = {
+			filters,
+			metadata: undefined,
+			trees: undefined,
+			inlineQueries: undefined
+		};
 		parse(
 			page,
 			context,
@@ -473,8 +496,14 @@ describe('table filter summary', () => {
 			active: true,
 			conjunction: 'AND',
 			filters: [
-				{ columnId: 'org', conditions: [{ type: 'string', operator: 'in', value: ['A', 'B'] }] },
-				{ columnId: 'member', conditions: [{ type: 'boolean', operator: 'is', value: true }] }
+				{
+					columnId: 'org',
+					conditions: [{ type: 'string', operator: 'in', value: ['A', 'B'] }]
+				},
+				{
+					columnId: 'member',
+					conditions: [{ type: 'boolean', operator: 'is', value: true }]
+				}
 			]
 		};
 		expect(filter.templateValues.summary).toBe(
@@ -491,7 +520,11 @@ describe('table filter summary', () => {
 			{
 				id: 'orders',
 				userComponentName: 'table_filter',
-				attributes: { data: 'demo.orders', columns: ['AREA'], labels: ['Region'] }
+				attributes: {
+					data: 'demo.orders',
+					columns: ['AREA'],
+					labels: ['Region']
+				}
 			} as unknown as ConstructorParameters<typeof TableFilterFilter>[0],
 			{
 				url: undefined,
@@ -536,7 +569,10 @@ describe('table filter summary', () => {
 						{ type: 'string', operator: 'starts_with', value: 'S' }
 					]
 				},
-				{ columnId: 'paid', conditions: [{ type: 'boolean', operator: 'is', value: false }] }
+				{
+					columnId: 'paid',
+					conditions: [{ type: 'boolean', operator: 'is', value: false }]
+				}
 			]
 		};
 		expect(filter.templateValues.summary).toBe(
@@ -547,7 +583,10 @@ describe('table filter summary', () => {
 			active: true,
 			conjunction: 'AND',
 			filters: [
-				{ columnId: 'category', conditions: [{ type: 'string', operator: 'in', value: [''] }] }
+				{
+					columnId: 'category',
+					conditions: [{ type: 'string', operator: 'in', value: [''] }]
+				}
 			]
 		};
 		expect(filter.templateValues.literal).toBe('“”');
@@ -634,8 +673,14 @@ describe('table filter SQL fragment composition', () => {
 		active: true,
 		conjunction,
 		filters: [
-			{ columnId: 'a', conditions: [{ type: 'number', operator: 'greater_than', value: 1 }] },
-			{ columnId: 'b', conditions: [{ type: 'number', operator: 'less_than', value: 2 }] }
+			{
+				columnId: 'a',
+				conditions: [{ type: 'number', operator: 'greater_than', value: 1 }]
+			},
+			{
+				columnId: 'b',
+				conditions: [{ type: 'number', operator: 'less_than', value: 2 }]
+			}
 		]
 	});
 
@@ -654,7 +699,10 @@ describe('table filter SQL fragment composition', () => {
 				active: false,
 				conjunction: 'AND',
 				filters: [
-					{ columnId: 'category', conditions: [{ type: 'string', operator: 'is', value: 'Home' }] }
+					{
+						columnId: 'category',
+						conditions: [{ type: 'string', operator: 'is', value: 'Home' }]
+					}
 				]
 			}
 		],
@@ -664,7 +712,10 @@ describe('table filter SQL fragment composition', () => {
 				active: true,
 				conjunction: 'AND',
 				filters: [
-					{ columnId: 'category', conditions: [{ type: 'string', operator: 'in', value: [] }] }
+					{
+						columnId: 'category',
+						conditions: [{ type: 'string', operator: 'in', value: [] }]
+					}
 				]
 			}
 		]
@@ -694,16 +745,28 @@ describe('table filter SQL fragment composition', () => {
 
 	it('falls back to a plain comparison when a range operator has no upper bound', () => {
 		expect(
-			generateConditionSQL('total_sales', { type: 'number', operator: 'not_between', value: 100 })
+			generateConditionSQL('total_sales', {
+				type: 'number',
+				operator: 'not_between',
+				value: 100
+			})
 		).toBe('total_sales != 100');
 		expect(
-			generateConditionSQL('total_sales', { type: 'number', operator: 'between', value: 100 })
+			generateConditionSQL('total_sales', {
+				type: 'number',
+				operator: 'between',
+				value: 100
+			})
 		).toBe('total_sales = 100');
 	});
 });
 
 describe('table filter identifier quoting', () => {
-	const condition: FilterCondition = { type: 'number', operator: 'equals', value: 100 };
+	const condition: FilterCondition = {
+		type: 'number',
+		operator: 'equals',
+		value: 100
+	};
 
 	// Exhaustive by construction: a new warehouse type fails to compile until listed
 	const spacedIdentifier: Record<WarehouseType, string> = {

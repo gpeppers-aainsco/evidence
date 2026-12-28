@@ -46,4 +46,5 @@
 	href={transformedHref}
 	target={isInternal ? undefined : '_blank'}
 	rel={isInternal ? undefined : 'noopener noreferrer'}
-	onclick={isInternal ? handleInternalClick : undefined}>{@render children?.()}</a>
+	onclick={isInternal ? handleInternalClick : undefined}>{@render children?.()}</a
+>

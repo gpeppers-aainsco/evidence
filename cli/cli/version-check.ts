@@ -14,8 +14,7 @@ const EVD_DIR = join(homedir(), '.evd');
 const CACHE_FILE = join(EVD_DIR, 'version-cache.json');
 const CACHE_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 
-const VERSION_URL =
-	'https://gaamozau3jchzs3r.public.blob.vercel-storage.com/cli/version.json';
+const VERSION_URL = 'https://gaamozau3jchzs3r.public.blob.vercel-storage.com/cli/version.json';
 
 export interface VersionInfo {
 	latest: string;
@@ -94,7 +93,11 @@ async function fetchVersionInfo(): Promise<VersionInfo | null> {
 		clearTimeout(timeout);
 		if (!res.ok) return null;
 		const info = (await res.json()) as VersionInfo;
-		if (typeof info?.latest !== 'string' || typeof info?.minimum !== 'string' || typeof info?.binaries !== 'object') {
+		if (
+			typeof info?.latest !== 'string' ||
+			typeof info?.minimum !== 'string' ||
+			typeof info?.binaries !== 'object'
+		) {
 			return null;
 		}
 		return info;

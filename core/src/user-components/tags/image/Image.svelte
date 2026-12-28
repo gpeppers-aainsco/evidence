@@ -80,7 +80,7 @@
 <div class={containerClasses}>
 	{#if loading}
 		<div
-			class="bg-muted/60 h-32 animate-pulse rounded-lg"
+			class="h-32 animate-pulse rounded-lg bg-muted/60"
 			style:width={width ? `${width}px` : '12rem'}
 		></div>
 	{:else if url && dark_url}

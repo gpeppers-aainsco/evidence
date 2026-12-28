@@ -11,8 +11,7 @@ export const schema = {
 	examples: [
 		{
 			title: 'Hidden in Print',
-			example:
-				'{% hidden_in_print %}\nThis content is hidden when printed.\n{% /hidden_in_print %}'
+			example: '{% hidden_in_print %}\nThis content is hidden when printed.\n{% /hidden_in_print %}'
 		}
 	]
 } satisfies UserComponentSchema;

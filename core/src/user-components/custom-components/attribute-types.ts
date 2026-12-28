@@ -21,12 +21,7 @@ import type { UserComponentAttribute } from '../types';
  */
 export type AttributeTypeDef = {
 	/** Markdoc primitive the call-site value is parsed as. */
-	underlying:
-		| typeof String
-		| typeof Number
-		| typeof Boolean
-		| typeof Object
-		| typeof Array;
+	underlying: typeof String | typeof Number | typeof Boolean | typeof Object | typeof Array;
 	/**
 	 * Editor autocomplete shown on the call-site VALUE. Mirrors the
 	 * `suggestionType` field on built-in component attribute schemas — see
@@ -146,8 +141,7 @@ const ATTRIBUTE_TYPES_INTERNAL = {
 		suggestionType: 'date_range',
 		supportsVariables: true,
 		variableContext: 'text',
-		description:
-			'A time period — preset string ("Last 30 Days") or {start, end, label} object.',
+		description: 'A time period — preset string ("Last 30 Days") or {start, end, label} object.',
 		bodyProperties: [
 			{
 				name: 'start',
@@ -171,8 +165,7 @@ const ATTRIBUTE_TYPES_INTERNAL = {
 		suggestionType: 'comparison',
 		supportsVariables: true,
 		variableContext: 'text',
-		description:
-			'A comparison period for KPIs ("Previous Period", "Previous Year", etc.).',
+		description: 'A comparison period for KPIs ("Previous Period", "Previous Year", etc.).',
 		bodyProperties: [
 			{
 				name: 'start',
@@ -196,8 +189,7 @@ const ATTRIBUTE_TYPES_INTERNAL = {
 		suggestionType: 'filter',
 		supportsVariables: true,
 		variableContext: 'text',
-		description:
-			'Reference to a filter ID (`{% dropdown id="..." /%}` etc.) on the calling page.',
+		description: 'Reference to a filter ID (`{% dropdown id="..." /%}` etc.) on the calling page.',
 		bodyProperties: [
 			{
 				name: 'selected',

@@ -82,7 +82,7 @@
 
 {#if loading}
 	<div class="flex items-center justify-center py-8">
-		<LoaderCircle class="text-muted-foreground h-5 w-5 animate-spin [animation-duration:1s]" />
+		<LoaderCircle class="h-5 w-5 animate-spin text-muted-foreground [animation-duration:1s]" />
 	</div>
 {:else}
 	<div
@@ -105,7 +105,7 @@
 					? ` border-color: ${chroma(zoneColor).alpha(0.5).css()};`
 					: ''}"
 			>
-				<span class="text-muted-foreground truncate text-xs font-medium">{dimensionValue}</span>
+				<span class="truncate text-xs font-medium text-muted-foreground">{dimensionValue}</span>
 				<span
 					class="font-bold whitespace-nowrap"
 					style="color: {chroma(zoneColor)
@@ -115,13 +115,13 @@
 					>{formatValue(metricValue, fmt)}</span
 				>
 				{#if units}
-					<span class="text-muted-foreground text-xs font-medium">{units}</span>
+					<span class="text-xs font-medium text-muted-foreground">{units}</span>
 				{/if}
 			</div>
 		{/each}
 	</div>
 
-	<div class="text-muted-foreground mt-3 flex items-center justify-center gap-4 text-xs">
+	<div class="mt-3 flex items-center justify-center gap-4 text-xs text-muted-foreground">
 		<div class="flex items-center gap-1.5">
 			<span
 				class="inline-block h-3 w-3 rounded border"

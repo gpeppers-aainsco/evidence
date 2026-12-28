@@ -316,7 +316,7 @@
 					>
 						<div class="relative z-10 h-full px-2 py-1">
 							<span
-								class="text-muted-foreground relative z-20 flex items-center gap-1.5 whitespace-nowrap"
+								class="relative z-20 flex items-center gap-1.5 whitespace-nowrap text-muted-foreground"
 							>
 								{t('common.no_options')}
 							</span>

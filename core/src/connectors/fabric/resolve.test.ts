@@ -42,9 +42,9 @@ describe('resolveFabricCredentials', () => {
 	});
 
 	it('schema rejects a server given as a URL', () => {
-		expect(() => resolve({ ...valid, server: 'https://abc.datawarehouse.fabric.microsoft.com' })).toThrow(
-			/URL/
-		);
+		expect(() =>
+			resolve({ ...valid, server: 'https://abc.datawarehouse.fabric.microsoft.com' })
+		).toThrow(/URL/);
 	});
 
 	it('schema rejects a non-Fabric host (blind-SSRF guard)', () => {

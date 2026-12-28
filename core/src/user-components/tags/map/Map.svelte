@@ -536,12 +536,12 @@
 
 			{#if showLoadingOverlay}
 				<div
-					class="text-foreground pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
+					class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center text-foreground"
 					role="status"
 					aria-live="polite"
 				>
 					<div
-						class="bg-background/85 border-border flex items-center gap-2 rounded-md border px-3 py-2 text-xs shadow-sm"
+						class="flex items-center gap-2 rounded-md border border-border bg-background/85 px-3 py-2 text-xs shadow-sm"
 					>
 						<LoaderCircle class="h-4 w-4 animate-spin [animation-duration:1s]" />
 						<span>{t('map.loading')}</span>

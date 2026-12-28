@@ -117,7 +117,7 @@
 />
 
 {#snippet summaryText()}
-	<Filter class="text-muted-foreground h-4 w-4 shrink-0" aria-hidden="true" />
+	<Filter class="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
 	<span bind:this={summaryEl} class="max-w-[min(16rem,calc(100vw-8rem))] truncate font-medium">
 		{summary}
 	</span>
@@ -134,7 +134,7 @@
 	>
 		<!-- Same height, radius and button size as the report chat bar so the two read as one row. -->
 		<div
-			class="bg-background/95 text-foreground flex items-center gap-2 rounded-full border py-1.5 pr-1.5 pl-3.5 shadow-lg backdrop-blur-md"
+			class="flex items-center gap-2 rounded-full border bg-background/95 py-1.5 pr-1.5 pl-3.5 text-foreground shadow-lg backdrop-blur-md"
 		>
 			{#if expandable}
 				<!-- The list follows its button in the DOM so Tab walks into it, as a disclosure should. -->
@@ -154,16 +154,16 @@
 					{#if expanded}
 						<div
 							class={[
-								'bg-background/95 text-foreground absolute bottom-full mb-2 flex w-max max-w-[min(28rem,calc(100vw-2rem))] flex-col gap-1 rounded-xl border p-2 text-xs shadow-lg backdrop-blur-md',
+								'absolute bottom-full mb-2 flex w-max max-w-[min(28rem,calc(100vw-2rem))] flex-col gap-1 rounded-xl border bg-background/95 p-2 text-xs text-foreground shadow-lg backdrop-blur-md',
 								placement === 'inline' ? 'left-0' : 'left-1/2 -translate-x-1/2'
 							]}
 						>
 							{#each chips as chip (chip.filter.id + selectionKey(chip.selection.columns))}
-								<div class="bg-muted flex items-center gap-2 rounded-md py-1 pr-1 pl-2">
+								<div class="flex items-center gap-2 rounded-md bg-muted py-1 pr-1 pl-2">
 									<span class="min-w-0 flex-1 break-words" title={chip.full}>{chip.label}</span>
 									<button
 										type="button"
-										class="hover:bg-foreground/10 shrink-0 rounded-full p-0.5 transition-colors"
+										class="shrink-0 rounded-full p-0.5 transition-colors hover:bg-foreground/10"
 										aria-label={`Clear selection ${chip.label}`}
 										onclick={() => {
 											chip.filter.clearSelection(chip.selection.columns);
@@ -177,7 +177,7 @@
 							{#if chips.length > 1}
 								<button
 									type="button"
-									class="text-muted-foreground hover:text-foreground self-end px-2 py-0.5 underline-offset-2 hover:underline"
+									class="self-end px-2 py-0.5 text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
 									onclick={clearAll}
 								>
 									Clear all
@@ -194,7 +194,7 @@
 			{/if}
 			<button
 				type="button"
-				class="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+				class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
 				aria-label="Clear all selections"
 				onclick={clearAll}
 			>

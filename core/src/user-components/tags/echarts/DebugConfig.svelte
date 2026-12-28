@@ -54,9 +54,9 @@
 </script>
 
 {#if shouldShow}
-	<Accordion.Root type="single" class="bg-muted my-2 rounded-xs border *:font-mono">
+	<Accordion.Root type="single" class="my-2 rounded-xs border bg-muted *:font-mono">
 		<Accordion.Item value="debug-config">
-			<Accordion.Trigger class="text-muted-foreground flex items-center justify-between px-2 py-1">
+			<Accordion.Trigger class="flex items-center justify-between px-2 py-1 text-muted-foreground">
 				<span class="flex items-center gap-2">
 					<BugIcon class="size-4" />
 					ECharts Configuration
@@ -89,7 +89,7 @@
 					</div>
 					<div>
 						<pre
-							class="text-primary m-0 max-h-[400px] overflow-y-auto bg-transparent p-2 font-mono text-xs">option={formattedConfig}</pre>
+							class="m-0 max-h-[400px] overflow-y-auto bg-transparent p-2 font-mono text-xs text-primary">option={formattedConfig}</pre>
 					</div>
 				</div>
 			</Accordion.Content>

@@ -305,7 +305,6 @@ SELECT * FROM users WHERE {{userfilter}}
 When typing variables in `{{ }}` syntax:
 
 1. **Filter ID suggestions** - No longer include the dot automatically
-
    - Type `{{my` → suggests `myinput` (without dot)
    - Accepting completes as `{{myinput}}` - uses context-aware default
 

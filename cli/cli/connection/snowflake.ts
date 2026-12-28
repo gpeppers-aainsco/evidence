@@ -5,11 +5,7 @@
  * CLI use cases (one-shot subcommands and a single-developer dev server).
  */
 
-import snowflake, {
-	type Connection,
-	type Column as SfColumn,
-	type LogLevel
-} from 'snowflake-sdk';
+import snowflake, { type Connection, type Column as SfColumn, type LogLevel } from 'snowflake-sdk';
 import { buildConnectionOptions } from '@evidence/core/connectors/snowflake/connection-options';
 import { mapSnowflakeColumns } from '@evidence/core/connectors/snowflake/map-columns';
 import { normalizeDateRows } from '@evidence/core/connectors/snowflake/normalize-date-rows';

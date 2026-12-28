@@ -50,7 +50,9 @@ export async function resolveSnowflakeCredentials(
 		}
 	} else {
 		// Schema's auth-group check should have caught this — defensive.
-		throw new Error('Snowflake credentials are missing password, private_key, and private_key_path');
+		throw new Error(
+			'Snowflake credentials are missing password, private_key, and private_key_path'
+		);
 	}
 
 	return {

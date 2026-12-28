@@ -355,7 +355,9 @@ function chartTransform(
 			level: 'warning',
 			message: `chart sets both ${seriesColors
 				.map((a) => `${a.name}=${a.value}`)
-				.join(' and ')} — Core has one series color; set chart_options={color_palette=[<color>]} with the one to keep`
+				.join(
+					' and '
+				)} — Core has one series color; set chart_options={color_palette=[<color>]} with the one to keep`
 		});
 	}
 	if (seriesColorMap !== null) chartOptEntries.push(`series_colors=${seriesColorMap}`);
@@ -1060,7 +1062,14 @@ const COMPONENT_RULES: Record<string, ComponentRule> = {
 	BubbleChart: {
 		tag: 'bubble_chart',
 		transform: (attrs, notes) => chartTransform(attrs, notes, 'bubble'),
-		unsupported: [...CHART_UNSUPPORTED, 'outlineColor', 'outlineWidth', 'pointSize', 'shape', 'scaleTo']
+		unsupported: [
+			...CHART_UNSUPPORTED,
+			'outlineColor',
+			'outlineWidth',
+			'pointSize',
+			'shape',
+			'scaleTo'
+		]
 	},
 	FunnelChart: {
 		tag: 'funnel_chart',
@@ -1217,7 +1226,8 @@ const COMPONENT_RULES: Record<string, ComponentRule> = {
 			if (!noDefault) return { attrs };
 			notes.push({
 				level: 'info',
-				message: 'Dropdown noDefault converted to select_first=false — verify nothing is preselected'
+				message:
+					'Dropdown noDefault converted to select_first=false — verify nothing is preselected'
 			});
 			return {
 				attrs: attrs.map((a) =>

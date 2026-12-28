@@ -40,5 +40,5 @@
 		loading={false}
 	/>
 {:else}
-	<span class="text-muted-foreground text-xs">-</span>
+	<span class="text-xs text-muted-foreground">-</span>
 {/if}

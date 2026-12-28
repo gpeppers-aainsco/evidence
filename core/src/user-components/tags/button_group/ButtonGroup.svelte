@@ -249,7 +249,7 @@
 					>
 						<ToggleGroup.Item
 							value="empty"
-							class={cn('text-muted-foreground cursor-not-allowed opacity-50', itemClass)}
+							class={cn('cursor-not-allowed text-muted-foreground opacity-50', itemClass)}
 							disabled
 						>
 							{t('common.no_options')}

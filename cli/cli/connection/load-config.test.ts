@@ -340,9 +340,7 @@ describe('loadConnectionConfig', () => {
 
 	describe('parse error sanitization', () => {
 		it('omits source excerpts and secrets from YAML syntax errors while preserving reason and location', async () => {
-			await writeYaml(
-				`type: snowflake\npassword: super-secret-hunter2\n  bad_indent: [unclosed\n`
-			);
+			await writeYaml(`type: snowflake\npassword: super-secret-hunter2\n  bad_indent: [unclosed\n`);
 			await expect(loadConnectionConfig(workDir)).rejects.toSatisfy((err: unknown) => {
 				const message = (err as Error).message;
 				expect(message).toBe(

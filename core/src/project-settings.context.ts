@@ -1,4 +1,7 @@
-import { DEFAULT_PROJECT_SETTINGS, type ProjectSettings } from './user-components/interfaces/project-settings';
+import {
+	DEFAULT_PROJECT_SETTINGS,
+	type ProjectSettings
+} from './user-components/interfaces/project-settings';
 import { getContext, setContext } from 'svelte';
 
 const PROJECT_SETTINGS_CONTEXT_KEY = Symbol('PROJECT_SETTINGS_CONTEXT');

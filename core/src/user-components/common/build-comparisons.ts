@@ -1192,11 +1192,11 @@ function buildDateRangeDisplayColumns(
 
 		// Fallback expression using the static dateInfo values (for grand-total rows)
 		const fallbackStart = isPrior
-			? dateInfo.priorStartDate ?? dateInfo.rangeStartDate
-			: dateInfo.currentStartDate ?? dateInfo.rangeStartDate;
+			? (dateInfo.priorStartDate ?? dateInfo.rangeStartDate)
+			: (dateInfo.currentStartDate ?? dateInfo.rangeStartDate);
 		const fallbackEnd = isPrior
-			? dateInfo.priorEndDate ?? dateInfo.rangeEndDate
-			: dateInfo.currentEndDate ?? dateInfo.rangeEndDate;
+			? (dateInfo.priorEndDate ?? dateInfo.rangeEndDate)
+			: (dateInfo.currentEndDate ?? dateInfo.rangeEndDate);
 
 		if (!fallbackStart || !fallbackEnd) return '';
 

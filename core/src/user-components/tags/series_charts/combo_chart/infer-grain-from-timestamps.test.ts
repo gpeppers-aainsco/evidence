@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	closestNamedGrain,
-	inferGrainMsFromTimestamps
-} from './infer-grain-from-timestamps';
+import { closestNamedGrain, inferGrainMsFromTimestamps } from './infer-grain-from-timestamps';
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -25,7 +22,13 @@ describe('inferGrainMsFromTimestamps', () => {
 
 		it('daily series with gaps still infers 1 day (min-delta ignores gaps)', () => {
 			// Weekend gap: Mon-Tue-Wed-Fri-Sat. Deltas: [1d, 1d, 2d, 1d]. Min = 1d.
-			const ts = [utc(2025, 5, 2), utc(2025, 5, 3), utc(2025, 5, 4), utc(2025, 5, 6), utc(2025, 5, 7)];
+			const ts = [
+				utc(2025, 5, 2),
+				utc(2025, 5, 3),
+				utc(2025, 5, 4),
+				utc(2025, 5, 6),
+				utc(2025, 5, 7)
+			];
 			expect(inferGrainMsFromTimestamps(ts)).toBe(DAY);
 		});
 

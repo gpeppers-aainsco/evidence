@@ -11,10 +11,7 @@ import {
 	type ParsedProjectRootFrontmatter,
 	type ParsedProjectLayout
 } from '@evidence/core/config/page-frontmatter-schema';
-import {
-	markdownFileKind,
-	type MarkdownFileKind
-} from '@evidence/core/config/markdown-file-kind';
+import { markdownFileKind, type MarkdownFileKind } from '@evidence/core/config/markdown-file-kind';
 import { compareSidebarPosition } from '@evidence/core/utils/nav-tree';
 import { deslugify } from '@evidence/core/utils/deslugify';
 import type { PageSettings } from '@evidence/core/user-components/interfaces/project-settings';

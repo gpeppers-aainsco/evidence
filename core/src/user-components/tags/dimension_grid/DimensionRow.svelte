@@ -30,8 +30,8 @@
 <button
 	type="button"
 	class={cn(
-		'group text-foreground relative flex w-full cursor-pointer items-center justify-between py-0.5 text-left transition duration-100',
-		selected && 'text-primary font-medium',
+		'group relative flex w-full cursor-pointer items-center justify-between py-0.5 text-left text-foreground transition duration-100',
+		selected && 'font-medium text-primary',
 		value === null && 'text-muted-foreground italic'
 	)}
 	{onclick}
@@ -55,7 +55,7 @@
 		{displayValue}
 	</span>
 
-	<span class="text-muted-foreground shrink-0 tabular-nums">
+	<span class="shrink-0 text-muted-foreground tabular-nums">
 		{formattedMetric}
 	</span>
 </button>

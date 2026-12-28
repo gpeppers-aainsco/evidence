@@ -105,7 +105,8 @@ export function transformInternalLink(
 		if (includesProjectSlug) {
 			// href is /<projectSlug>/<path>(?query) — extract projectSlug and rebuild
 			const qIndex = normalizedHref.indexOf('?');
-			const pathPart = qIndex >= 0 ? normalizedHref.substring(1, qIndex) : normalizedHref.substring(1);
+			const pathPart =
+				qIndex >= 0 ? normalizedHref.substring(1, qIndex) : normalizedHref.substring(1);
 			const queryPart = qIndex >= 0 ? normalizedHref.substring(qIndex) : '';
 			const segments = pathPart.split('/');
 			const projectSlug = segments[0];

@@ -298,21 +298,25 @@
 }
 /* Once measured, zero the interior corners/edges. The grid-interior sides
    are the ones that are NOT at a first/only/last position. */
-:is(.flush-row, .flush-row > [data-print-visibility]) > :is([data-flush-x='mid'], [data-flush-x='last']) {
+:is(.flush-row, .flush-row > [data-print-visibility])
+	> :is([data-flush-x='mid'], [data-flush-x='last']) {
 	--flush-tl: 0px;
 	--flush-bl: 0px;
 	--flush-bw-l: 0px;
 }
-:is(.flush-row, .flush-row > [data-print-visibility]) > :is([data-flush-x='mid'], [data-flush-x='first']) {
+:is(.flush-row, .flush-row > [data-print-visibility])
+	> :is([data-flush-x='mid'], [data-flush-x='first']) {
 	--flush-tr: 0px;
 	--flush-br: 0px;
 }
-:is(.flush-row, .flush-row > [data-print-visibility]) > :is([data-flush-y='mid'], [data-flush-y='last']) {
+:is(.flush-row, .flush-row > [data-print-visibility])
+	> :is([data-flush-y='mid'], [data-flush-y='last']) {
 	--flush-tl: 0px;
 	--flush-tr: 0px;
 	--flush-bw-t: 0px;
 }
-:is(.flush-row, .flush-row > [data-print-visibility]) > :is([data-flush-y='mid'], [data-flush-y='first']) {
+:is(.flush-row, .flush-row > [data-print-visibility])
+	> :is([data-flush-y='mid'], [data-flush-y='first']) {
 	--flush-bl: 0px;
 	--flush-br: 0px;
 }
@@ -642,7 +646,7 @@
 	}
 
 	body {
-		@apply bg-background text-foreground font-sans antialiased;
+		@apply bg-background font-sans text-foreground antialiased;
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
 	}

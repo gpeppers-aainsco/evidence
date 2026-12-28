@@ -78,9 +78,11 @@ describe('ensureSessionResolved', () => {
 	});
 
 	it('fetches session from /api/cli/session when no cache', async () => {
-		const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-			new Response(JSON.stringify({ sealedSession: 'new-session' }), { status: 200 })
-		);
+		const fetchSpy = vi
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(JSON.stringify({ sealedSession: 'new-session' }), { status: 200 })
+			);
 
 		const creds = makeCredentials();
 		const result = await ensureSessionResolved(creds);
@@ -97,9 +99,11 @@ describe('ensureSessionResolved', () => {
 
 	it('uses in-memory cache on second call', async () => {
 		const orgId = `org_cache_${++testOrgCounter}`;
-		const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-			new Response(JSON.stringify({ sealedSession: 'cached-session' }), { status: 200 })
-		);
+		const fetchSpy = vi
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(JSON.stringify({ sealedSession: 'cached-session' }), { status: 200 })
+			);
 
 		const creds1 = makeCredentials({ organizationId: orgId });
 		await ensureSessionResolved(creds1);
@@ -167,10 +171,9 @@ describe('ensureSessionResolved', () => {
 
 	it('tracks rotated refresh token from server response', async () => {
 		vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-			new Response(
-				JSON.stringify({ sealedSession: 'new-sess', refreshToken: 'rt_rotated' }),
-				{ status: 200 }
-			)
+			new Response(JSON.stringify({ sealedSession: 'new-sess', refreshToken: 'rt_rotated' }), {
+				status: 200
+			})
 		);
 
 		const creds = makeCredentials({ fromEnv: false });
@@ -184,20 +187,15 @@ describe('ensureSessionResolved', () => {
 
 	it('persists session cache for env var credentials with rotated token', async () => {
 		vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-			new Response(
-				JSON.stringify({ sealedSession: 'env-sess', refreshToken: 'rt_new' }),
-				{ status: 200 }
-			)
+			new Response(JSON.stringify({ sealedSession: 'env-sess', refreshToken: 'rt_new' }), {
+				status: 200
+			})
 		);
 
 		const creds = makeCredentials({ fromEnv: true });
 		await ensureSessionResolved(creds);
 
-		expect(saveSessionCache).toHaveBeenCalledWith(
-			'env-sess',
-			'rt_new',
-			creds.organizationId
-		);
+		expect(saveSessionCache).toHaveBeenCalledWith('env-sess', 'rt_new', creds.organizationId);
 	});
 });
 
@@ -284,13 +282,11 @@ describe('verifyOrganizations', () => {
 	}
 
 	it('verifies via the APT without submitting the refresh token', async () => {
-		const spy = vi
-			.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(
-				new Response(JSON.stringify({ organizations: [{ id: 'org_1', name: 'Acme' }] }), {
-					status: 200
-				})
-			);
+		const spy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			new Response(JSON.stringify({ organizations: [{ id: 'org_1', name: 'Acme' }] }), {
+				status: 200
+			})
+		);
 
 		const result = await verifyOrganizations(makeCredentials({ aptToken: 'apt_1' }));
 		expect(result.status).toBe('ok');
@@ -318,9 +314,7 @@ describe('verifyOrganizations', () => {
 	it('uses the refresh token directly when no APT is stored', async () => {
 		const spy = vi
 			.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(
-				new Response(JSON.stringify({ organizations: [] }), { status: 200 })
-			);
+			.mockResolvedValueOnce(new Response(JSON.stringify({ organizations: [] }), { status: 200 }));
 
 		await verifyOrganizations(makeCredentials());
 		expect(spy).toHaveBeenCalledTimes(1);
@@ -422,7 +416,10 @@ describe('whoami', () => {
 		);
 		vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			new Response(
-				JSON.stringify({ organizations: [{ id: orgId, name: 'Acme' }], refreshToken: 'rt_rotated' }),
+				JSON.stringify({
+					organizations: [{ id: orgId, name: 'Acme' }],
+					refreshToken: 'rt_rotated'
+				}),
 				{ status: 200 }
 			)
 		);
@@ -507,7 +504,9 @@ describe('ensureAuthenticated', () => {
 		});
 		vi.mocked(loadCredentials).mockResolvedValueOnce(creds);
 		vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-			new Response(JSON.stringify({ organizations: [], refreshToken: 'rt_rotated' }), { status: 200 })
+			new Response(JSON.stringify({ organizations: [], refreshToken: 'rt_rotated' }), {
+				status: 200
+			})
 		);
 
 		const result = await ensureAuthenticated();

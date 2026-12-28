@@ -120,7 +120,7 @@
 </script>
 
 {#if loading}
-	<LoaderCircle class="text-muted-foreground inline h-3 w-3 animate-spin [animation-duration:1s]" />
+	<LoaderCircle class="inline h-3 w-3 animate-spin text-muted-foreground [animation-duration:1s]" />
 {:else if comparison && comparison.compare_vs}
 	<span {...comparisonTooltipHandlers} class="inline-block cursor-help">
 		<DeltaDisplay

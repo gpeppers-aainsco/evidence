@@ -49,9 +49,10 @@ export function normalizeDateRows(
 				}
 				// BQ DATETIME has no zone; appending Z parses as UTC, matching
 				// the way TIMESTAMP (which already has Z) round-trips.
-				const candidate = unwrapped.includes('T') || unwrapped.endsWith('Z')
-					? unwrapped
-					: unwrapped.replace(' ', 'T') + 'Z';
+				const candidate =
+					unwrapped.includes('T') || unwrapped.endsWith('Z')
+						? unwrapped
+						: unwrapped.replace(' ', 'T') + 'Z';
 				const parsed = new Date(candidate);
 				if (!isNaN(parsed.getTime())) d = parsed;
 			}

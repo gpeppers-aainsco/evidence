@@ -260,9 +260,7 @@ export default function adapter(options = {}) {
 				join(BUILD_DIR, 'prerendered')
 			);
 			const savedBytes = await compressAssets(assets, BUILD_DIR);
-			builder.log.success(
-				`Assets gzipped (${(savedBytes / (1024 * 1024)).toFixed(1)} MB saved)`
-			);
+			builder.log.success(`Assets gzipped (${(savedBytes / (1024 * 1024)).toFixed(1)} MB saved)`);
 			const assetImports = generateAssetImports(assets);
 			await writeFile(join(BUILD_DIR, 'temp-cli', 'assets.generated.ts'), assetImports, 'utf-8');
 			builder.log.success(`Asset imports generated (${assets.length} files)`);

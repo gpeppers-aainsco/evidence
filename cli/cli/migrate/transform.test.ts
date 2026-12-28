@@ -362,9 +362,9 @@ queries:
 
 	it('flags unsupported chart props with an unsupported-in-Core warning', () => {
 		const { notes } = transformPage(`<LineChart data={q} x=a y=b yLog=true renderer=svg />`);
-		expect(
-			notes.some((n) => n.message.includes('unsupported in Core: y_log, renderer'))
-		).toBe(true);
+		expect(notes.some((n) => n.message.includes('unsupported in Core: y_log, renderer'))).toBe(
+			true
+		);
 	});
 
 	it('suppresses axis folds on histogram (no axis options in Core)', () => {
@@ -443,7 +443,9 @@ queries:
 		expect(spark).toContain('sparkline_options={x="month" color="red" type="area"}');
 		const { content: html } = transformPage(`<Column id=notes contentType=html />`);
 		expect(html).toBe(`{% dimension value="notes" html=true /%}`);
-		const { content: img } = transformPage(`<Column id=pic contentType=image height=40 alt="logo" />`);
+		const { content: img } = transformPage(
+			`<Column id=pic contentType=image height=40 alt="logo" />`
+		);
 		expect(img).toContain('image="pic"');
 		expect(img).toContain('image_options={height=40 alt="logo" hide_label=true}');
 	});
@@ -572,7 +574,9 @@ Some content.
 
 Check out your page again.`;
 		const { content, notes } = transformPage(src);
-		expect(content).toContain('{% reference_point x="date" y="cases" label="status" color="red" /%}');
+		expect(content).toContain(
+			'{% reference_point x="date" y="cases" label="status" color="red" /%}'
+		);
 		expect(content).toContain(
 			"<!-- MIGRATE-TODO: could not convert expression prop: data={all_spikes.where(`category = '${row.category}'`)} -->"
 		);

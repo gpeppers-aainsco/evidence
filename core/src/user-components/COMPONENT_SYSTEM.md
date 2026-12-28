@@ -117,21 +117,21 @@ const table = $derived(resolveText(props.data));
 
 // Stage 2: Inline query resolution
 const tableExpression = $derived.by(() => {
-    if (!table) return '';
-    if (inlineQueries) {
-        try {
-            return inlineQueries.getInterpolated(table) ?? table;
-        } catch {
-            return table;
-        }
-    }
-    return table;
+	if (!table) return '';
+	if (inlineQueries) {
+		try {
+			return inlineQueries.getInterpolated(table) ?? table;
+		} catch {
+			return table;
+		}
+	}
+	return table;
 });
 
 // Build SQL manually using the fully-resolved table expression
 function buildQuery(): string | undefined {
-    if (!tableExpression) return undefined;
-    return `
+	if (!tableExpression) return undefined;
+	return `
         WITH ranked AS (
             SELECT dimension, count(*) AS metric
             FROM ${tableExpression}
@@ -144,11 +144,11 @@ function buildQuery(): string | undefined {
 
 // Pass raw SQL string to Query
 const query = new Query(() => buildQuery(), {
-    connection,
-    filterContexts: [repeatFilters, pageFilters],
-    inlineQueries,
-    projectSettings,
-    defaultRefreshInterval: undefined,
+	connection,
+	filterContexts: [repeatFilters, pageFilters],
+	inlineQueries,
+	projectSettings,
+	defaultRefreshInterval: undefined
 });
 ```
 
@@ -202,11 +202,11 @@ readonly queryConfig = $derived({
 
 ### Component Audit
 
-| Pattern | Components |
-|---------|------------|
-| **A** (variable interpolation → SQLQueryConfig → generateSQLQuery) | Big Value, Value, Delta, Dropdown, Button Group, Input Tabs, Slider, Repeat, Combo Chart (Bar/Line/Area/Scatter/Bubble), Candlestick, Calendar Heatmap, Sparkline, Sankey Chart, Pie Chart, Polar Chart, Heatmap, Funnel Chart, Progress Bars, Heat Grid, Download, If/Else If, Area Layer |
-| **B** (variable interpolation + getInterpolated → raw SQL string) | Dimension Grid, Histogram |
-| **C** (variable interpolation + early getInterpolated → SQLQueryConfig) | Table |
+| Pattern                                                                 | Components                                                                                                                                                                                                                                                                                 |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **A** (variable interpolation → SQLQueryConfig → generateSQLQuery)      | Big Value, Value, Delta, Dropdown, Button Group, Input Tabs, Slider, Repeat, Combo Chart (Bar/Line/Area/Scatter/Bubble), Candlestick, Calendar Heatmap, Sparkline, Sankey Chart, Pie Chart, Polar Chart, Heatmap, Funnel Chart, Progress Bars, Heat Grid, Download, If/Else If, Area Layer |
+| **B** (variable interpolation + getInterpolated → raw SQL string)       | Dimension Grid, Histogram                                                                                                                                                                                                                                                                  |
+| **C** (variable interpolation + early getInterpolated → SQLQueryConfig) | Table                                                                                                                                                                                                                                                                                      |
 
 #### Known issues
 
@@ -228,9 +228,9 @@ These components have incomplete implementations of the data acceptance pipeline
 
    ```typescript
    try {
-       return inlineQueries.getInterpolated(table) ?? table;
+   	return inlineQueries.getInterpolated(table) ?? table;
    } catch {
-       return table;
+   	return table;
    }
    ```
 

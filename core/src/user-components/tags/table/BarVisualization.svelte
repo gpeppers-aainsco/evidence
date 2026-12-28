@@ -36,11 +36,7 @@
 
 	// Color logic for subtotals - use positive/negative colors like regular cells
 	const subtotalLevels = {
-		positive: [
-			'bg-(--theme-table-bar)',
-			'bg-(--theme-table-bar)',
-			'bg-(--theme-table-bar)'
-		],
+		positive: ['bg-(--theme-table-bar)', 'bg-(--theme-table-bar)', 'bg-(--theme-table-bar)'],
 		negative: ['bg-(--theme-negative)', 'bg-(--theme-negative)', 'bg-(--theme-negative)']
 	};
 
@@ -84,7 +80,7 @@
 {#if shouldShow}
 	<!-- Axis line at zero point - only show if zero is within bounds and not using fit_to_data -->
 	{#if !fitToData && zeroPercent >= 0 && zeroPercent <= 100}
-		<div class="bg-border absolute top-0 bottom-0 z-10 w-px" style="left: {zeroPercent}%;"></div>
+		<div class="absolute top-0 bottom-0 z-10 w-px bg-border" style="left: {zeroPercent}%;"></div>
 	{/if}
 
 	{#if !isZero || fitToData}

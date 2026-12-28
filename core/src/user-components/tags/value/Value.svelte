@@ -162,7 +162,7 @@
 	>
 		{#if showLoading}
 			<LoaderCircle
-				class="text-muted-foreground inline-block h-3 w-3 animate-spin [animation-duration:1s]"
+				class="inline-block h-3 w-3 animate-spin text-muted-foreground [animation-duration:1s]"
 			/>
 		{:else if !hasValidValue}
 			<span class="inline font-sans">–</span>
@@ -177,7 +177,7 @@
 	<span class="{className} inline" style={finalColor ? `color: ${finalColor}` : undefined}>
 		{#if showLoading}
 			<LoaderCircle
-				class="text-muted-foreground inline-block h-3 w-3 animate-spin [animation-duration:1s]"
+				class="inline-block h-3 w-3 animate-spin text-muted-foreground [animation-duration:1s]"
 			/>
 		{:else if !hasValidValue}
 			<span class="inline font-sans">–</span>

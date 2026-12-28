@@ -78,7 +78,7 @@
 {:else if iconError}
 	<div
 		class={cn(
-			'border-destructive/20 bg-destructive/10 text-destructive flex items-center justify-center rounded border'
+			'flex items-center justify-center rounded border border-destructive/20 bg-destructive/10 text-destructive'
 		)}
 		title={iconError}
 	>

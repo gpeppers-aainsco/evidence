@@ -14,7 +14,7 @@
 </script>
 
 {#if text}
-	<div class={['not-prose text-muted-foreground text-sm', className]} data-cross-filter-summary>
+	<div class={['not-prose text-sm text-muted-foreground', className]} data-cross-filter-summary>
 		<span class="font-medium">Filtered by:</span>
 		{text}
 	</div>

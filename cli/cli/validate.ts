@@ -56,14 +56,15 @@ function buildQuery(pathArg: string | undefined, progress: boolean): string {
 	return qs ? `?${qs}` : '';
 }
 
-async function fetchValidation(pathArg: string | undefined, progress: boolean): Promise<ValidateResult> {
+async function fetchValidation(
+	pathArg: string | undefined,
+	progress: boolean
+): Promise<ValidateResult> {
 	const query = buildQuery(pathArg, progress);
 	// Running from source (`bun cli/index.ts`) has no built server bundle, so
 	// load the endpoint through Vite; the compiled binary uses the built server.
 	const isSource = path.basename(process.execPath).startsWith('bun');
-	const response = isSource
-		? await respondViaVite(query)
-		: await respondViaBuiltServer(query);
+	const response = isSource ? await respondViaVite(query) : await respondViaBuiltServer(query);
 
 	if (!response.ok) {
 		console.error(`  Validation request failed: ${response.status} ${response.statusText}`);

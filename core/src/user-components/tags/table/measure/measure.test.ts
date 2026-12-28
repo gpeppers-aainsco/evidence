@@ -70,9 +70,7 @@ describe('measure-level date_range SQL', () => {
 			anchorDate
 		});
 		assertExprParses(processed.sqlWithAlias);
-		expect(processed.sqlWithAlias).toMatchInlineSnapshot(
-			`"sum(total_sales) AS "sum_total_sales""`
-		);
+		expect(processed.sqlWithAlias).toMatchInlineSnapshot(`"sum(total_sales) AS "sum_total_sales""`);
 		expect(processed.hasDateRange).toBe(false);
 	});
 
@@ -96,7 +94,9 @@ describe('measure-level date_range SQL', () => {
 			anchorDate
 		});
 		assertExprParses(processed.sqlWithAlias);
-		expect(processed.sqlWithAlias).toMatchInlineSnapshot(`"sum(cp1) FILTER (WHERE date >= toDate('2025-12-03') AND date <= toDate('2026-01-01')) / nullif(sum(revenue) FILTER (WHERE date >= toDate('2025-12-03') AND date <= toDate('2026-01-01')), 0) AS "cp1_margin""`);
+		expect(processed.sqlWithAlias).toMatchInlineSnapshot(
+			`"sum(cp1) FILTER (WHERE date >= toDate('2025-12-03') AND date <= toDate('2026-01-01')) / nullif(sum(revenue) FILTER (WHERE date >= toDate('2025-12-03') AND date <= toDate('2026-01-01')), 0) AS "cp1_margin""`
+		);
 	});
 
 	it('comparison + date_range together (prior year)', () => {
@@ -113,5 +113,4 @@ describe('measure-level date_range SQL', () => {
 			`"sum(total_sales) FILTER (WHERE date >= toDate('2025-12-03') AND date <= toDate('2026-01-01')) AS "__ev_sum_total_sales_l30d_prior_year_comparison""`
 		);
 	});
-
 });
