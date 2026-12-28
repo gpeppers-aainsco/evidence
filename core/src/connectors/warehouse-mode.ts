@@ -19,4 +19,5 @@ export const WAREHOUSE_MODES = [
 	'athena'
 ] as const;
 
-export type WarehouseMode = (typeof WAREHOUSE_MODES)[number];
+// File-backed modes are CLI-only; Studio's runtime mode allowlist above excludes them.
+export type WarehouseMode = (typeof WAREHOUSE_MODES)[number] | 'sqlite' | 'duckdb';

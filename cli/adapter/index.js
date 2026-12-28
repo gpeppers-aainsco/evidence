@@ -4,8 +4,9 @@
  */
 
 import { join, dirname, extname } from 'path';
-import { writeFile, readdir, stat, readFile, mkdir } from 'fs/promises';
+import { writeFile, readdir, stat, readFile, mkdir, copyFile } from 'fs/promises';
 import { spawnSync } from 'child_process';
+import { createRequire } from 'node:module';
 import { createHash } from 'crypto';
 import { gzipSync } from 'zlib';
 import { parse, relative, normalize } from 'path';
@@ -274,6 +275,10 @@ export default function adapter(options = {}) {
 
 			// Databricks kernel (CLI is Thrift-only) and vite (source-mode only) never load from the binary.
 			// `svelte` condition: some Svelte libraries (e.g. runed 0.28) export nothing else.
+			const bundleWindowsDuckdb =
+				process.platform === 'win32' &&
+				isWindows &&
+				(!opts.target || opts.target === 'windows-x64');
 			const bunArgs = [
 				'build',
 				'--compile',
@@ -284,12 +289,39 @@ export default function adapter(options = {}) {
 				'--external',
 				'vite'
 			];
+			if (bundleWindowsDuckdb) {
+				// Bun embeds the Windows .node addon. Exclude optional bindings for
+				// other platforms, which pnpm does not install on this host.
+				bunArgs.push(
+					'--external',
+					'@duckdb/node-bindings-darwin-*',
+					'--external',
+					'@duckdb/node-bindings-linux-*',
+					'--external',
+					'@duckdb/node-bindings-win32-arm64'
+				);
+			} else {
+				bunArgs.push('--external', '@duckdb/node-bindings-*');
+			}
 			if (opts.target) bunArgs.push(`--target=${TARGETS_MAP[opts.target]}`);
 			const version = process.env.EVIDENCE_CLI_VERSION;
 			if (version) bunArgs.push('--define', `__EVIDENCE_CLI_VERSION__=${JSON.stringify(version)}`);
 			bunArgs.push(entryPoint, '--outfile', outFile);
 			const result = spawnSync('bun', bunArgs, { stdio: 'inherit' });
 			if (result.status !== 0) throw new Error(`bun build exited with code ${result.status}`);
+			if (bundleWindowsDuckdb) {
+				// The embedded addon loads duckdb.dll through the Windows DLL search path.
+				// Ship it beside the executable; index.ts adds that directory to PATH.
+				const adapterRequire = createRequire(import.meta.url);
+				const apiPackage = adapterRequire.resolve('@duckdb/node-api/package.json');
+				const bindingPackage = createRequire(apiPackage).resolve(
+					'@duckdb/node-bindings/package.json'
+				);
+				const platformPackage = createRequire(bindingPackage).resolve(
+					'@duckdb/node-bindings-win32-x64/package.json'
+				);
+				await copyFile(join(dirname(platformPackage), 'duckdb.dll'), join(opts.out, 'duckdb.dll'));
+			}
 
 			const stats = await stat(outFile);
 			const sizeMb = (stats.size / (1024 * 1024)).toFixed(1);

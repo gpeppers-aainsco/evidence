@@ -23,6 +23,7 @@ export { RedshiftDialect } from './sql-dialect/redshift';
 export { MotherDuckDialect } from './sql-dialect/motherduck';
 export { SqlServerDialect } from './sql-dialect/sqlserver';
 export { AthenaDialect } from './sql-dialect/athena';
+export { SqliteDialect } from './sql-dialect/sqlite';
 
 import { ClickHouseDialect } from './sql-dialect/clickhouse';
 import { SnowflakeDialect } from './sql-dialect/snowflake';
@@ -35,6 +36,7 @@ import { RedshiftDialect } from './sql-dialect/redshift';
 import { MotherDuckDialect } from './sql-dialect/motherduck';
 import { SqlServerDialect } from './sql-dialect/sqlserver';
 import { AthenaDialect } from './sql-dialect/athena';
+import { SqliteDialect } from './sql-dialect/sqlite';
 import type { SqlDialect } from './sql-dialect/common';
 
 export const defaultDialect: SqlDialect = new ClickHouseDialect();
@@ -50,7 +52,9 @@ export type WarehouseType =
 	| 'redshift'
 	| 'motherduck'
 	| 'sqlserver'
-	| 'athena';
+	| 'athena'
+	| 'sqlite'
+	| 'duckdb';
 
 export function dialectFor(type: WarehouseType | null | undefined): SqlDialect {
 	switch (type) {
@@ -70,6 +74,10 @@ export function dialectFor(type: WarehouseType | null | undefined): SqlDialect {
 			return new RedshiftDialect();
 		case 'motherduck':
 			return new MotherDuckDialect();
+		case 'duckdb':
+			return new MotherDuckDialect();
+		case 'sqlite':
+			return new SqliteDialect();
 		case 'sqlserver':
 			return new SqlServerDialect();
 		case 'athena':

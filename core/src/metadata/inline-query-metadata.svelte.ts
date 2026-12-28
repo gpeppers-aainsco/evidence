@@ -158,7 +158,11 @@ export class InlineQueryMetadata extends Metadata {
 			if (planned?.kind === 'columns') {
 				columns = {};
 				for (const c of planned.columns) {
-					columns[c.name] = { name: c.name, type: c.arrowType, jsType: arrowToJsType(c.arrowType) };
+					columns[c.name] = {
+						name: c.name,
+						type: c.arrowType,
+						jsType: arrowToJsType(c.arrowType)
+					};
 				}
 				this.addTable(queryName, columns);
 				this.activeQueries.set(queryName, queryToDescribe);
@@ -174,6 +178,7 @@ export class InlineQueryMetadata extends Metadata {
 				dialectName === 'cube' ||
 				dialectName === 'redshift' ||
 				dialectName === 'motherduck' ||
+				dialectName === 'sqlite' ||
 				dialectName === 'athena'
 			) {
 				// Snowflake, BigQuery, Fabric (T-SQL), Postgres, Cube, Redshift, MotherDuck (DuckDB) and Athena

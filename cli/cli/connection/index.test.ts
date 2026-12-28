@@ -10,6 +10,19 @@ import type {
 	AthenaConnectionConfig
 } from './types';
 
+describe('local database table listing', () => {
+	it('lists SQLite tables and views', () => {
+		const sql = listTablesSql({ type: 'sqlite', file: 'report.sqlite' });
+		expect(sql).toContain('sqlite_schema');
+		expect(sql).toContain("'view'");
+	});
+
+	it('lists DuckDB tables using the local catalog', () => {
+		const sql = listTablesSql({ type: 'duckdb', file: 'report.duckdb' });
+		expect(sql).toContain('information_schema.tables');
+	});
+});
+
 const bq = (extra: Partial<BigQueryConnectionConfig> = {}): BigQueryConnectionConfig => ({
 	type: 'bigquery',
 	authType: 'service_account_json',

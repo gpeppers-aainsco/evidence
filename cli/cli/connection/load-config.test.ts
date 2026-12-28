@@ -19,6 +19,22 @@ async function writeYaml(body: string): Promise<void> {
 }
 
 describe('loadConnectionConfig', () => {
+	it.each(['sqlite', 'duckdb'] as const)(
+		'resolves a local %s database relative to the project',
+		async (type) => {
+			await writeYaml(`type: ${type}\nfile: ./data/report.db\n`);
+			expect(await loadConnectionConfig(workDir)).toEqual({
+				type,
+				file: path.join(workDir, 'data', 'report.db')
+			});
+		}
+	);
+
+	it.each(['sqlite', 'duckdb'] as const)('rejects an in-memory %s database', async (type) => {
+		await writeYaml(`type: ${type}\nfile: ':memory:'\n`);
+		await expect(loadConnectionConfig(workDir)).rejects.toThrow('existing database file');
+	});
+
 	it('returns null when connection.yaml is absent', async () => {
 		expect(await loadConnectionConfig(workDir)).toBeNull();
 	});

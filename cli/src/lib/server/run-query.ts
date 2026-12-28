@@ -104,7 +104,11 @@ export async function runQuery(sql: string): Promise<RunQueryResult> {
 						? 'BigQuery'
 						: connectionConfig.type === 'fabric'
 							? 'Microsoft Fabric'
-							: undefined;
+							: connectionConfig.type === 'sqlite'
+								? 'SQLite'
+								: connectionConfig.type === 'duckdb'
+									? 'DuckDB'
+									: undefined;
 			return { rows: result.rows, columns: result.columns, source };
 		} catch (e) {
 			return {

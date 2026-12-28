@@ -26,6 +26,34 @@ pnpm cli:build
 
 ## Architecture
 
+### Local SQLite and DuckDB reports
+
+Put an existing database file in your project and add a `connection.yaml` next to
+`evidence.config.yaml`. Paths are resolved from that project directory:
+
+```yaml
+type: sqlite # or duckdb
+file: ./data/report.sqlite
+```
+
+Use `file: ./data/report.duckdb` for DuckDB. Start the report with `evidence dev`;
+SQL fences and components query the file directly. Connections open read only.
+For example, a page can contain:
+
+````markdown
+```sql orders
+SELECT * FROM orders LIMIT 100
+```
+
+{% table data="orders" /%}
+````
+
+SQLite uses the built-in Node 24 or Bun driver. DuckDB uses `@duckdb/node-api`
+and its platform native bindings. `evidence init --warehouse sqlite` and
+`evidence init --warehouse duckdb` create starter configurations. These local
+files are not uploaded by `evidence launch`; a published report needs a data
+source available to Studio.
+
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                              Build Time                                      │

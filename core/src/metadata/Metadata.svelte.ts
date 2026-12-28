@@ -49,6 +49,25 @@ const DEFAULT_CATALOG_QUERY_TIMEOUT_MS = 15_000;
 const CATALOG_QUERY_RETRIES = 2;
 const BIGQUERY_DATASET_CONCURRENCY = 4;
 
+function getSqliteToJsType(
+	type: string
+): 'string' | 'number' | 'boolean' | 'date' | 'object' | 'unknown' {
+	const upper = type.toUpperCase();
+	if (upper.includes('BOOL')) return 'boolean';
+	if (upper.includes('DATE') || upper.includes('TIME')) return 'date';
+	if (
+		upper.includes('INT') ||
+		upper.includes('REAL') ||
+		upper.includes('FLOA') ||
+		upper.includes('DOUB') ||
+		upper.includes('NUM') ||
+		upper.includes('DEC')
+	)
+		return 'number';
+	if (upper.includes('BLOB')) return 'object';
+	return upper ? 'string' : 'unknown';
+}
+
 // A refusal on one dataset (BigQuery reports missing datasets this way to identities without
 // project-wide access). A project-level refusal or any other error still fails the whole load.
 function isDatasetRefusal(error: string): boolean {
@@ -115,7 +134,10 @@ function catalogJsType(connectionType: string | undefined, columnType: string) {
 			case 'athena':
 				return getAthenaToJsType(columnType);
 			case 'motherduck':
+			case 'duckdb':
 				return getMotherduckToJsType(columnType);
+			case 'sqlite':
+				return getSqliteToJsType(columnType);
 			case 'clickhouse':
 				return getClickHouseToJsType(columnType);
 			default:
@@ -153,7 +175,10 @@ export class Metadata {
 
 	// Bumped each load(); a superseded in-flight load checks this before writing terminal state.
 	#loadGeneration = 0;
-	#bigQueryRefused: { key: string; errors: Map<string, string> } = { key: '', errors: new Map() };
+	#bigQueryRefused: { key: string; errors: Map<string, string> } = {
+		key: '',
+		errors: new Map()
+	};
 
 	#revalidateTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -211,7 +236,9 @@ export class Metadata {
 	 * here so every construction site picks it up from the active dialect.
 	 */
 	get #tableOpts() {
-		return { caseInsensitive: this.#queryService.dialect.caseInsensitiveIdentifiers };
+		return {
+			caseInsensitive: this.#queryService.dialect.caseInsensitiveIdentifiers
+		};
 	}
 
 	getTable(name: string): TableMetadata | undefined {
@@ -315,7 +342,9 @@ export class Metadata {
 				this.#warehouseMode === 'redshift' ||
 				this.#warehouseMode === 'motherduck' ||
 				this.#warehouseMode === 'sqlserver' ||
-				this.#warehouseMode === 'athena')
+				this.#warehouseMode === 'athena' ||
+				this.#warehouseMode === 'sqlite' ||
+				this.#warehouseMode === 'duckdb')
 		) {
 			this.#loading = false;
 			return;
@@ -357,8 +386,11 @@ export class Metadata {
 			return await this.#loadRedshift();
 		}
 
-		if (this.#warehouseMode === 'motherduck') {
+		if (this.#warehouseMode === 'motherduck' || this.#warehouseMode === 'duckdb') {
 			return this.#loadMotherduck();
+		}
+		if (this.#warehouseMode === 'sqlite') {
+			return this.#loadSqlite();
 		}
 
 		if (this.#warehouseMode === 'athena') {
@@ -479,7 +511,11 @@ export class Metadata {
 				{ retries: CATALOG_QUERY_RETRIES }
 			);
 		} catch (e) {
-			return { rows: [], columns: [], error: e instanceof Error ? e.message : String(e) };
+			return {
+				rows: [],
+				columns: [],
+				error: e instanceof Error ? e.message : String(e)
+			};
 		}
 	}
 
@@ -782,6 +818,51 @@ ${schemaFilter}`
 		}
 	}
 
+	async #loadSqlite(): Promise<void> {
+		try {
+			const result = await this.#catalogQuery<{
+				tableName: string;
+				columnName: string;
+				columnType: string;
+				tableType: string;
+			}>(`SELECT s.name AS "tableName", p.name AS "columnName", p.type AS "columnType", s.type AS "tableType"
+FROM sqlite_schema s JOIN pragma_table_info(s.name) p
+WHERE s.type IN ('table', 'view') AND s.name NOT LIKE 'sqlite_%'
+ORDER BY s.name, p.cid`);
+			if (result.error) throw new Error(result.error);
+			const columnsByTable = groupColumnsByTable(
+				result.rows,
+				(row) => row.tableName,
+				({ columnName, columnType }) => ({
+					name: columnName,
+					type: columnType,
+					jsType: getSqliteToJsType(columnType)
+				})
+			);
+			for (const [tableName, columns] of columnsByTable) {
+				this.#tables.set(
+					tableName,
+					new TableMetadata(
+						{
+							name: tableName,
+							columns,
+							tableType:
+								result.rows.find((row) => row.tableName === tableName)?.tableType === 'view'
+									? 'model'
+									: 'table'
+						},
+						this.#tableOpts
+					)
+				);
+			}
+		} catch (e) {
+			logger.error(e, 'Failed to fetch SQLite metadata');
+			throw new Error('Failed to fetch SQLite metadata', { cause: e });
+		} finally {
+			this.#loading = false;
+		}
+	}
+
 	async #loadMotherduck(): Promise<void> {
 		try {
 			// DuckDB exposes a standard `information_schema`. String concat is `||`,
@@ -1016,7 +1097,11 @@ WHERE TRUE
   ${schemaFilter('c.table_schema')}
 ORDER BY c.table_schema, c.table_name, c.ordinal_position`
 				),
-				this.#catalogQuery<{ table_schema: string; table_name: string; table_type: string }>(
+				this.#catalogQuery<{
+					table_schema: string;
+					table_name: string;
+					table_type: string;
+				}>(
 					`SELECT t.table_schema AS table_schema,
        t.table_name AS table_name,
        t.table_type AS table_type

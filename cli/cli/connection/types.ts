@@ -51,6 +51,8 @@ export type RedshiftConnectionConfig = { type: 'redshift' } & RedshiftCredential
 export type MotherDuckConnectionConfig = { type: 'motherduck' } & MotherduckCredentials;
 
 export type AthenaConnectionConfig = { type: 'athena' } & AthenaCredentials;
+export type SqliteConnectionConfig = { type: 'sqlite'; file: string };
+export type DuckdbConnectionConfig = { type: 'duckdb'; file: string };
 
 export type ConnectionConfig =
 	| SnowflakeConnectionConfig
@@ -63,7 +65,9 @@ export type ConnectionConfig =
 	| CubeConnectionConfig
 	| RedshiftConnectionConfig
 	| MotherDuckConnectionConfig
-	| AthenaConnectionConfig;
+	| AthenaConnectionConfig
+	| SqliteConnectionConfig
+	| DuckdbConnectionConfig;
 
 export type QueryColumn = Column;
 

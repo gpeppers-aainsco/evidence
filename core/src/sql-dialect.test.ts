@@ -11,10 +11,28 @@ import {
 	MotherDuckDialect,
 	SqlServerDialect,
 	AthenaDialect,
+	SqliteDialect,
 	defaultDialect,
 	dialectFor
 } from './sql-dialect';
 import type { SqlDialect } from './sql-dialect';
+
+describe('local database dialects', () => {
+	it('uses DuckDB SQL generation for a local DuckDB connection', () => {
+		expect(dialectFor('duckdb').dateGrain('month', 'order_date', 'monday')).toBe(
+			"DATE_TRUNC('month', order_date)"
+		);
+	});
+
+	it('generates SQLite date and JSON aggregation expressions', () => {
+		const dialect = dialectFor('sqlite');
+		expect(dialect).toBeInstanceOf(SqliteDialect);
+		expect(dialect.dateGrain('month', 'order_date', 'monday')).toBe(
+			"strftime('%Y-%m-01', order_date)"
+		);
+		expect(dialect.groupArray('day', 'amount')).toBe('json_group_array(json_array(day, amount))');
+	});
+});
 
 describe('PostgresDialect', () => {
 	const dialect = new PostgresDialect();

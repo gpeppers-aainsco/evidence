@@ -49,7 +49,9 @@ export type QueryResult<RowType extends AnyRowType = AnyRowType> = {
 		| 'Redshift'
 		| 'MotherDuck'
 		| 'SQL Server'
-		| 'Athena';
+		| 'Athena'
+		| 'SQLite'
+		| 'DuckDB';
 };
 
 import type { MaybeGetter } from 'runed';

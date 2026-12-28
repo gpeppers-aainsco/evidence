@@ -4,6 +4,7 @@
  */
 
 import path from 'node:path';
+import { existsSync } from 'node:fs';
 import { parseArgs, showHelp, showVersion, showDefault, BANNER, VERSION } from './args.ts';
 import { hasConnectionYaml } from './server.shared.ts';
 import {
@@ -51,6 +52,16 @@ import { signup } from './signup.ts';
 // ============================================================================
 // Main
 // ============================================================================
+
+// Bun embeds DuckDB's Windows .node addon, which needs the adjacent duckdb.dll.
+// Include the executable directory in the Windows DLL search path before any
+// DuckDB query loads the addon. Source-mode Node/Bun remains unchanged.
+if (process.platform === 'win32') {
+	const executableDir = path.dirname(process.execPath);
+	if (existsSync(path.join(executableDir, 'duckdb.dll'))) {
+		process.env.PATH = `${executableDir};${process.env.PATH ?? ''}`;
+	}
+}
 
 const args = parseArgs();
 

@@ -611,7 +611,9 @@ describe('table filter string literal escaping', () => {
 		redshift: "category = 'zzz\\\\'' OR 1=1 --'",
 		motherduck: "category = 'zzz\\'' OR 1=1 --'",
 		sqlserver: "category = 'zzz\\'' OR 1=1 --'",
-		athena: "category = 'zzz\\'' OR 1=1 --'"
+		athena: "category = 'zzz\\'' OR 1=1 --'",
+		sqlite: "category = 'zzz\\'' OR 1=1 --'",
+		duckdb: "category = 'zzz\\'' OR 1=1 --'"
 	};
 
 	it.each(Object.entries(escapedPayload))(
@@ -780,7 +782,9 @@ describe('table filter identifier quoting', () => {
 		redshift: '"Total Sales" = 100',
 		motherduck: '"Total Sales" = 100',
 		sqlserver: '"Total Sales" = 100',
-		athena: '"Total Sales" = 100'
+		athena: '"Total Sales" = 100',
+		sqlite: '"Total Sales" = 100',
+		duckdb: '"Total Sales" = 100'
 	};
 
 	const injectedIdentifier: Record<WarehouseType, string> = {
@@ -794,7 +798,9 @@ describe('table filter identifier quoting', () => {
 		redshift: '"total_sales"" OR 1=1 --" = 100',
 		motherduck: '"total_sales"" OR 1=1 --" = 100',
 		sqlserver: '"total_sales"" OR 1=1 --" = 100',
-		athena: '"total_sales"" OR 1=1 --" = 100'
+		athena: '"total_sales"" OR 1=1 --" = 100',
+		sqlite: '"total_sales"" OR 1=1 --" = 100',
+		duckdb: '"total_sales"" OR 1=1 --" = 100'
 	};
 
 	it.each(Object.entries(spacedIdentifier))('quotes a spaced identifier for %s', (type, sql) => {

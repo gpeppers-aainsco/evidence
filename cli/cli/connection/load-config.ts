@@ -26,6 +26,8 @@ import {
 	sqlserverConnectionSchema,
 	athenaConnectionSchema
 } from '@evidence/core/connectors/connection-schema';
+import { sqliteConnectionSchema } from '@evidence/core/connectors/sqlite/connection-schema';
+import { duckdbConnectionSchema } from '@evidence/core/connectors/duckdb/connection-schema';
 import { resolveSnowflakeCredentials } from '@evidence/core/connectors/snowflake/resolve';
 import { resolveBigQueryCredentials } from '@evidence/core/connectors/bigquery/resolve';
 import { resolveClickHouseCredentials } from '@evidence/core/connectors/clickhouse/resolve';
@@ -100,6 +102,20 @@ export async function loadConnectionConfig(cwd: string): Promise<ConnectionConfi
 		throw new Error(`${CONFIG_FILENAME}: expected a YAML object at the top level`);
 	}
 	const obj = { ...(parsed as Record<string, unknown>) };
+	if (obj.type === 'sqlite') {
+		const data = parseOrThrow(sqliteConnectionSchema, obj);
+		if (data.file === ':memory:') {
+			throw new Error(`${CONFIG_FILENAME}: file must name an existing database file`);
+		}
+		return { type: 'sqlite', file: path.resolve(cwd, data.file) };
+	}
+	if (obj.type === 'duckdb') {
+		const data = parseOrThrow(duckdbConnectionSchema, obj);
+		if (data.file === ':memory:') {
+			throw new Error(`${CONFIG_FILENAME}: file must name an existing database file`);
+		}
+		return { type: 'duckdb', file: path.resolve(cwd, data.file) };
+	}
 
 	if (obj.type === 'snowflake') {
 		// Yaml uses `schema:` (singular, legacy bare string OR new object form);
@@ -200,7 +216,7 @@ export async function loadConnectionConfig(cwd: string): Promise<ConnectionConfi
 	}
 
 	throw new Error(
-		`${CONFIG_FILENAME}: unsupported type ${JSON.stringify(obj.type)}. Supported: ${CONNECTION_TYPES.join(', ')}.`
+		`${CONFIG_FILENAME}: unsupported type ${JSON.stringify(obj.type)}. Supported: ${[...CONNECTION_TYPES, 'sqlite', 'duckdb'].join(', ')}.`
 	);
 }
 

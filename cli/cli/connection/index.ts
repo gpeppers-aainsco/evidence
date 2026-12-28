@@ -47,6 +47,10 @@ export async function executeQuery(sql: string, config: ConnectionConfig): Promi
 			return executeMotherduckQuery(sql, config);
 		case 'athena':
 			return executeAthenaQuery(sql, config);
+		case 'sqlite':
+			return (await import('./sqlite')).executeSqliteQuery(sql, config);
+		case 'duckdb':
+			return (await import('./duckdb')).executeDuckdbQuery(sql, config);
 		default:
 			// Belt-and-braces: a future ConnectionConfig variant added without a
 			// matching branch should fail loudly here rather than silently
@@ -69,6 +73,10 @@ export function listTablesSql(config: ConnectionConfig | null): string {
 		return managedTableNamesSql();
 	}
 	switch (config.type) {
+		case 'sqlite':
+			return "SELECT name FROM sqlite_schema WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite_%' ORDER BY name";
+		case 'duckdb':
+			return "SELECT CASE WHEN table_schema = 'main' THEN table_name ELSE table_schema || '.' || table_name END AS name FROM information_schema.tables WHERE table_schema NOT IN ('information_schema', 'pg_catalog') ORDER BY name";
 		case 'snowflake':
 			return 'SHOW TABLES';
 		case 'bigquery': {
@@ -187,6 +195,9 @@ export function nativeListTablesSql(mode: WarehouseMode, schemaAllowlist: string
 				: `table_schema NOT IN (${excluded.map(quote).join(', ')})`
 		} ORDER BY name`;
 	switch (mode) {
+		case 'sqlite':
+		case 'duckdb':
+			throw new Error(`${mode} is only available from a local connection.yaml`);
 		case 'managed':
 			return managedTableNamesSql();
 		case 'snowflake':

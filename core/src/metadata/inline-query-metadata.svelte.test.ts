@@ -3,12 +3,37 @@ import { SvelteMap } from 'svelte/reactivity';
 import { defaultDialect } from '../sql-dialect';
 import { ClickHouseDialect } from '../sql-dialect/clickhouse';
 import { SqlServerDialect } from '../sql-dialect/sqlserver';
+import { SqliteDialect } from '../sql-dialect/sqlite';
 import { InlineQueries } from '../user-components/common/inline-queries';
 import type { QueryService } from '../user-components/interfaces/query-service';
 import type { Filters } from '../Filters.svelte';
 import { InlineQueryMetadata } from './inline-query-metadata.svelte';
 
 describe('InlineQueryMetadata', () => {
+	it('uses a zero-row select to describe SQLite inline queries', async () => {
+		const inlineQueries = new InlineQueries({ filterContexts: [] });
+		inlineQueries.set('totals', 'SELECT 1 AS total');
+		const query = vi.fn(async () => ({
+			rows: [],
+			columns: [{ name: 'total', clickhouseType: 'number', jsType: 'number' as const }],
+			error: null
+		}));
+		const metadata = new InlineQueryMetadata(
+			{
+				workspaceId: 'local',
+				connectionType: 'sqlite',
+				dialect: new SqliteDialect(),
+				query: query as unknown as QueryService['query']
+			} satisfies QueryService,
+			{ inlineQueries, pageFilters: undefined }
+		);
+		await metadata.loadInlineQueryMetadata('totals');
+		expect(query).toHaveBeenCalledWith(
+			'SELECT * FROM (SELECT 1 AS total) "__describe__" WHERE 1=0'
+		);
+		expect(metadata.getTable('totals')?.columns.map((column) => column.name)).toEqual(['total']);
+	});
+
 	it('retries a query after its previously missing filter becomes available', async () => {
 		let filter:
 			| {
@@ -52,7 +77,10 @@ describe('InlineQueryMetadata', () => {
 		);
 		expect(query).not.toHaveBeenCalled();
 
-		filter = { value: 'Electronics', templateValues: { selected: "'Electronics'" } };
+		filter = {
+			value: 'Electronics',
+			templateValues: { selected: "'Electronics'" }
+		};
 		await metadata.loadInlineQueryMetadata('orders_by_category');
 
 		expect(query).toHaveBeenCalledOnce();
@@ -71,7 +99,10 @@ describe('InlineQueryMetadata', () => {
 			'Missing filter ID: `category_filter`'
 		);
 
-		filter = { value: 'Electronics', templateValues: { selected: "'Electronics'" } };
+		filter = {
+			value: 'Electronics',
+			templateValues: { selected: "'Electronics'" }
+		};
 		await metadata.loadInlineQueryMetadata('orders_by_category');
 
 		expect(query).toHaveBeenCalledTimes(2);
@@ -166,7 +197,10 @@ describe('InlineQueryMetadata', () => {
 	});
 
 	it('describes a leading-WITH query on SQL Server with zero rows and no nested CTE', async () => {
-		const pageFilters = { filterIds: [], get: () => undefined } as unknown as Filters;
+		const pageFilters = {
+			filterIds: [],
+			get: () => undefined
+		} as unknown as Filters;
 		const inlineQueries = new InlineQueries({ filterContexts: [pageFilters] });
 		inlineQueries.set('totals', 'WITH t AS (SELECT 1 AS n) SELECT n FROM t');
 

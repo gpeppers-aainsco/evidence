@@ -102,14 +102,18 @@ export async function resolveOrgWarehouse(
 
 export function unsupportedWarehouseMode(body: unknown): string | null {
 	const mode = (body as { warehouseMode?: unknown } | null)?.warehouseMode;
-	return typeof mode === 'string' && !WAREHOUSE_MODES.includes(mode as WarehouseMode) ? mode : null;
+	return typeof mode === 'string' && !(WAREHOUSE_MODES as readonly string[]).includes(mode)
+		? mode
+		: null;
 }
 
 export function parseOrgWarehouse(body: unknown): OrgWarehouse {
 	const b = (body ?? {}) as { warehouseMode?: unknown; schemaAllowlist?: unknown };
-	const mode = WAREHOUSE_MODES.includes(b.warehouseMode as WarehouseMode)
-		? (b.warehouseMode as WarehouseMode)
-		: 'managed';
+	const mode =
+		typeof b.warehouseMode === 'string' &&
+		(WAREHOUSE_MODES as readonly string[]).includes(b.warehouseMode)
+			? (b.warehouseMode as (typeof WAREHOUSE_MODES)[number])
+			: 'managed';
 	const schemaAllowlist = Array.isArray(b.schemaAllowlist)
 		? b.schemaAllowlist.filter((s): s is string => typeof s === 'string')
 		: [];
@@ -128,7 +132,9 @@ const WAREHOUSE_LABELS: Record<WarehouseMode, string> = {
 	redshift: 'Amazon Redshift',
 	motherduck: 'MotherDuck',
 	sqlserver: 'SQL Server',
-	athena: 'Amazon Athena'
+	athena: 'Amazon Athena',
+	sqlite: 'SQLite',
+	duckdb: 'DuckDB'
 };
 
 export function warehouseLabel(mode: WarehouseMode): string {

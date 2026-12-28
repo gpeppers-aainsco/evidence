@@ -23,7 +23,9 @@ export const INIT_WAREHOUSES = [
 	'cube',
 	'redshift',
 	'motherduck',
-	'athena'
+	'athena',
+	'sqlite',
+	'duckdb'
 ] as const;
 
 export type InitWarehouse = (typeof INIT_WAREHOUSES)[number];
@@ -182,6 +184,16 @@ token: "<token>" # MotherDuck service/access token (MotherDuck UI: Settings -> A
 # schemas: ["<schema>"] # allowlist of schemas exposed to the schema browser, optional
 `;
 
+const SQLITE_TEMPLATE = `# Local SQLite database, read only. The path is relative to this file.
+type: sqlite
+file: ./data/report.sqlite
+`;
+
+const DUCKDB_TEMPLATE = `# Local DuckDB database, read only. The path is relative to this file.
+type: duckdb
+file: ./data/report.duckdb
+`;
+
 const TEMPLATES: Record<InitWarehouse, string> = {
 	snowflake: SNOWFLAKE_TEMPLATE,
 	bigquery: BIGQUERY_TEMPLATE,
@@ -193,7 +205,9 @@ const TEMPLATES: Record<InitWarehouse, string> = {
 	cube: CUBE_TEMPLATE,
 	redshift: REDSHIFT_TEMPLATE,
 	motherduck: MOTHERDUCK_TEMPLATE,
-	athena: ATHENA_TEMPLATE
+	athena: ATHENA_TEMPLATE,
+	sqlite: SQLITE_TEMPLATE,
+	duckdb: DUCKDB_TEMPLATE
 };
 
 /** Returns the connection.yaml scaffold for a supported warehouse type. */
