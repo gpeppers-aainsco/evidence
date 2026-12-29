@@ -14,7 +14,38 @@ Evidence is an agent-ready tool for creating reports using your data
 
 </div>
 
-# How It Works
+# This Repo
+
+This fork adds direct local SQLite and DuckDB reporting to Evidence.
+
+## Local SQLite and DuckDB reports
+
+Query an existing SQLite or DuckDB database file directly during local development. Scaffold a project and its connection configuration with `evidence init my-project --warehouse sqlite` or `evidence init my-project --warehouse duckdb`.
+
+Place the database file in your project, then set `connection.yaml` in the project root to its path. For SQLite:
+
+```yaml
+type: sqlite
+file: ./data/report.sqlite
+```
+
+For DuckDB, use `type: duckdb` and a path such as `./data/report.duckdb`. Paths are relative to the project root. The database file must already exist; Evidence opens it read only.
+
+Run `evidence dev` to use the file in SQL queries and report components. For example:
+
+````markdown
+```sql orders
+SELECT * FROM orders LIMIT 100
+```
+
+{% table data="orders" /%}
+````
+
+Local database files are not uploaded by `evidence launch`. To publish a report, configure a data source available to Evidence Studio. See the [CLI documentation](cli/README.md#local-sqlite-and-duckdb-reports) for more details.
+
+# Original Evidence README
+
+## How It Works
 
 Evidence is an open-source, code-based alternative to drag-and-drop business intelligence tools.
 
@@ -22,7 +53,7 @@ Evidence is an open-source, code-based alternative to drag-and-drop business int
 - Develop using Evidence's Agent, or on your local machine with Claude Code / Cursor etc
 - Self-host or publish on Evidence Studio
 
-# Install
+## Install
 
 ### macOS / Linux
 
@@ -38,7 +69,7 @@ irm https://evidence.studio/install.ps1 | iex
 evidence help
 ```
 
-# Create a Project
+## Create a Project
 
 ```bash
 evidence init my-project
@@ -46,18 +77,18 @@ cd my-project
 evidence dev
 ```
 
-# Publish
+## Publish
 
 Publish your project on [Evidence Studio](https://evidence.studio) for hosted reports, or self-host the generated static site on your own infrastructure. See the [publishing docs](https://docs.evidence.studio/publishing) for options.
 
-# Join the Evidence Community
+## Join the Evidence Community
 
 Join our [Slack channel](https://slack.evidence.dev) to get involved in the community's discussion, share what you're working on, or ask for help.
 
-# Contributing
+## Contributing
 
 Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for how pull requests are reviewed and merged.
 
-# License
+## License
 
 Evidence is licensed under the MIT license. See [LICENSE](LICENSE) for details.
