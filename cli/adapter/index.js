@@ -5,6 +5,7 @@
 
 import { join, dirname, extname } from 'path';
 import { writeFile, readdir, stat, readFile, mkdir, copyFile } from 'fs/promises';
+import { existsSync } from 'fs';
 import { spawnSync } from 'child_process';
 import { createRequire } from 'node:module';
 import { createHash } from 'crypto';
@@ -302,6 +303,23 @@ export default function adapter(options = {}) {
 				);
 			} else {
 				bunArgs.push('--external', '@duckdb/node-bindings-*');
+			}
+			if (isWindows) {
+				// Databricks enables its optional lz4 addon only for compressed results.
+				// A Windows install without C++ build tools may have the JS wrapper but
+				// no compiled addon; Bun cannot bundle that incomplete optional package.
+				let hasLz4Addon = false;
+				try {
+					const adapterRequire = createRequire(import.meta.url);
+					const databricksEntry = adapterRequire.resolve('@databricks/sql');
+					const lz4Package = createRequire(databricksEntry).resolve('lz4/package.json');
+					const releaseDir = join(dirname(lz4Package), 'build', 'Release');
+					hasLz4Addon =
+						existsSync(join(releaseDir, 'lz4.node')) && existsSync(join(releaseDir, 'xxhash.node'));
+				} catch {
+					// Optional dependency absent.
+				}
+				if (!hasLz4Addon) bunArgs.push('--external', 'lz4');
 			}
 			if (opts.target) bunArgs.push(`--target=${TARGETS_MAP[opts.target]}`);
 			const version = process.env.EVIDENCE_CLI_VERSION;

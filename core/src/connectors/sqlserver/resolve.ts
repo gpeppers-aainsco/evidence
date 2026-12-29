@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { SqlServerConnection } from './connection-schema';
-import type { SqlServerCredentials } from './credentials';
+import type { SqlServerConnection, SqlServerWindowsConnection } from './connection-schema';
+import type { SqlServerCredentials, SqlServerWindowsCredentials } from './credentials';
 
 export type ResolveOpts = {
 	/** Base directory for resolving `ssl_ca_path`. */
@@ -36,6 +36,21 @@ export async function resolveSqlServerCredentials(
 		encrypt: config.encrypt,
 		trustServerCertificate: config.trust_cert,
 		...(ca ? { ca } : {}),
+		schema: config.schema,
+		schemas: config.schemas
+	};
+}
+
+export function resolveSqlServerWindowsCredentials(
+	config: SqlServerWindowsConnection
+): SqlServerWindowsCredentials {
+	return {
+		authentication: 'windows',
+		server: config.server,
+		port: config.port,
+		database: config.database,
+		encrypt: config.encrypt,
+		trustServerCertificate: config.trust_cert,
 		schema: config.schema,
 		schemas: config.schemas
 	};

@@ -187,3 +187,28 @@ export const sqlserverConnectionSchema = sqlserverBase.check((ctx) => {
 });
 
 export type SqlServerConnection = z.infer<typeof sqlserverConnectionSchema>;
+
+/** Local CLI only: Studio has no Windows process identity to connect as. */
+export const sqlserverWindowsConnectionSchema = sqlserverBase
+	.omit({ user: true, password: true, ssl_ca: true, ssl_ca_path: true })
+	.extend({
+		authentication: z.literal('windows'),
+		user: z.unknown().optional(),
+		password: z.unknown().optional(),
+		ssl_ca: z.unknown().optional(),
+		ssl_ca_path: z.unknown().optional()
+	})
+	.check((ctx) => {
+		for (const key of ['user', 'password', 'ssl_ca', 'ssl_ca_path'] as const) {
+			if (ctx.value[key] !== undefined) {
+				ctx.issues.push({
+					code: 'custom',
+					message: `${key} cannot be used with authentication: windows`,
+					path: [key],
+					input: ctx.value[key]
+				});
+			}
+		}
+	});
+
+export type SqlServerWindowsConnection = z.infer<typeof sqlserverWindowsConnectionSchema>;

@@ -43,6 +43,7 @@ import {
 import {
 	sqlserverBase,
 	sqlserverConnectionSchema,
+	sqlserverWindowsConnectionSchema,
 	type SqlServerConnection
 } from './sqlserver/connection-schema';
 import {
@@ -145,6 +146,7 @@ export {
 	motherduckConnectionSchema,
 	sqlserverBase,
 	sqlserverConnectionSchema,
+	sqlserverWindowsConnectionSchema,
 	athenaBase,
 	athenaConnectionSchema
 };

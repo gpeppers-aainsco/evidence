@@ -3,7 +3,7 @@ title: 'SQL Server'
 description: 'Query your SQL Server or Azure SQL database directly from Evidence without syncing data.'
 ---
 
-The SQL Server direct connector lets Evidence run queries live against your own SQL Server database using a SQL login.
+The SQL Server direct connector lets Evidence run queries live against your own SQL Server database. Evidence Studio uses a SQL login; the local CLI also supports the signed-in Windows user.
 
 Supported:
 
@@ -13,16 +13,16 @@ Supported:
 
 ## Connecting
 
-You need the server **hostname**, **port**, **database** name, and a **SQL login** with its **password**.
+You need the server **hostname**, **port**, and **database** name. Evidence Studio also needs a **SQL login** and its **password**. The local CLI can use either a SQL login or your Windows identity.
 
 ### Prerequisites
 
 - **Network access.** Evidence connects to your server over TDS (port `1433` by default). Allow inbound connections from Evidence's [egress IPs](/evidence-warehouse#ip-whitelisting) on that port in your firewall or network security group.
   - **Azure SQL Database:** add the IPs as server-level firewall rules (**SQL server → Networking → Firewall rules**).
   - **Azure SQL Managed Instance:** enable the **public endpoint** (port `3342`) and allow the IPs in the instance's network security group.
-- **SQL authentication** enabled on the server ("SQL Server and Windows Authentication mode"). Windows / Microsoft Entra authentication isn't supported by this connector yet.
+- **SQL authentication** enabled on the server ("SQL Server and Windows Authentication mode") for Studio or CLI SQL logins. The local CLI can use Windows authentication instead. Microsoft Entra authentication isn't supported by this connector yet.
 
-### 1. Create a read-only login
+### 1. Create a read-only login for SQL authentication
 
 Create a dedicated login for Evidence that can only read data. Don't reuse an admin login or `sa`.
 
@@ -75,6 +75,24 @@ If your server uses a **self-signed** or **internal-CA** certificate, supply tha
     Click **Test Connection**. Once it passes, click **Save**.
   </Step>
 </Steps>
+
+### Local CLI: Windows authentication
+
+On Windows, set `authentication: windows` in `connection.yaml` to connect as the user running the Evidence CLI. Do not include `user` or `password`. This mode requires [Microsoft ODBC Driver 18 for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server) installed on the machine. Evidence checks for it only when this connection mode is used and provides installation instructions if it is missing.
+
+```yaml
+type: sqlserver
+authentication: windows
+server: sql.example.com
+port: 1433
+database: analytics
+encrypt: true
+trust_cert: false
+```
+
+ODBC validates the server certificate against the Windows certificate store. For a private CA, add its certificate to that store. If you set `trust_cert: true` for a self-signed server, the connection stays encrypted but skips server certificate validation. The `ssl_ca` and `ssl_ca_path` PEM settings are not supported in Windows mode. Evidence Studio continues to use SQL logins.
+
+The configuration reference below describes SQL login mode. Windows mode uses the same server, port, database, TLS, and schema settings without `user` or `password`.
 
 {/* GENERATED:CONNECTION-OPTIONS START */}
 

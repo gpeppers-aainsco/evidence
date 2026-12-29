@@ -24,6 +24,7 @@ import {
 	motherduckConnectionSchema,
 	snowflakeConnectionSchema,
 	sqlserverConnectionSchema,
+	sqlserverWindowsConnectionSchema,
 	athenaConnectionSchema
 } from '@evidence/core/connectors/connection-schema';
 import { sqliteConnectionSchema } from '@evidence/core/connectors/sqlite/connection-schema';
@@ -32,7 +33,10 @@ import { resolveSnowflakeCredentials } from '@evidence/core/connectors/snowflake
 import { resolveBigQueryCredentials } from '@evidence/core/connectors/bigquery/resolve';
 import { resolveClickHouseCredentials } from '@evidence/core/connectors/clickhouse/resolve';
 import { resolveFabricCredentials } from '@evidence/core/connectors/fabric/resolve';
-import { resolveSqlServerCredentials } from '@evidence/core/connectors/sqlserver/resolve';
+import {
+	resolveSqlServerCredentials,
+	resolveSqlServerWindowsCredentials
+} from '@evidence/core/connectors/sqlserver/resolve';
 import { resolveDatabricksCredentials } from '@evidence/core/connectors/databricks/resolve';
 import { resolvePostgresCredentials } from '@evidence/core/connectors/postgres/resolve';
 import { resolveCubeCredentials } from '@evidence/core/connectors/cube/resolve';
@@ -171,6 +175,17 @@ export async function loadConnectionConfig(cwd: string): Promise<ConnectionConfi
 			obj.sessionContextMappings = obj.session_context;
 			delete obj.session_context;
 		}
+		if (obj.authentication === 'windows') {
+			if (process.platform !== 'win32') {
+				throw new Error('connection.yaml: authentication: windows requires Windows');
+			}
+			const data = parseOrThrow(sqlserverWindowsConnectionSchema, obj);
+			return { type: 'sqlserver', ...resolveSqlServerWindowsCredentials(data) };
+		}
+		if (obj.authentication !== undefined && obj.authentication !== 'sql') {
+			throw new Error('connection.yaml: authentication must be sql or windows');
+		}
+		delete obj.authentication;
 		const data = parseOrThrow(sqlserverConnectionSchema, obj);
 		const credentials = await resolveSqlServerCredentials(data, { cwd });
 		return { type: 'sqlserver', ...credentials };

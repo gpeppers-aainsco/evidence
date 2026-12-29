@@ -4,6 +4,8 @@
  * already read into memory (see resolve.ts).
  */
 export type SqlServerCredentials = {
+	/** Omitted by existing SQL-login connections and Studio. */
+	authentication?: 'sql';
 	server: string;
 	port: number;
 	user: string;
@@ -18,6 +20,14 @@ export type SqlServerCredentials = {
 	/** Allowlist of schemas exposed to the schema browser; empty = all. */
 	schemas?: string[];
 };
+
+/** CLI-only trusted connection, authenticated as the current Windows process. */
+export type SqlServerWindowsCredentials = Omit<
+	SqlServerCredentials,
+	'authentication' | 'user' | 'password' | 'ca'
+> & { authentication: 'windows' };
+
+export type SqlServerCliCredentials = SqlServerCredentials | SqlServerWindowsCredentials;
 
 // Assert the load-bearing keys so a corrupted secret fails readably, not deep in the driver.
 export function normalizeCredentials(raw: unknown): SqlServerCredentials {

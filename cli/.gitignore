@@ -11,6 +11,7 @@ evidence
 dist/
 dist-static/
 .release-staging/
+.local-tests/
 
 # Environment
 .env

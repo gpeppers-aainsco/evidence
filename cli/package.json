@@ -70,5 +70,8 @@
 		"semver": "^7.8.6",
 		"snowflake-sdk": "^3.3.0",
 		"svelte-sonner": "^1.0.5"
+	},
+	"optionalDependencies": {
+		"msnodesqlv8": "^6.3.1"
 	}
 }

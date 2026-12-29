@@ -91,6 +91,10 @@ password: "<password>"
 encrypt: true # TLS; required by Azure SQL
 trust_cert: false # true skips certificate validation — prefer ssl_ca_path for a self-signed / internal-CA cert
 # ssl_ca_path: ./certs/ca.pem # PEM CA bundle used to verify the server certificate, resolved relative to connection.yaml
+# For the signed-in Windows user in the local CLI, remove user/password above and set:
+# authentication: windows # requires Microsoft ODBC Driver 18 for SQL Server
+# Windows auth uses the Windows certificate store; ssl_ca_path is not supported.
+# trust_cert: true # only if you accept skipping certificate validation for this connection
 # schema: dbo # schema for unqualified table names, optional (defaults to "dbo")
 # schemas: ["<schema>"] # allowlist of schemas exposed to the schema browser, optional
 `;

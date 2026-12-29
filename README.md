@@ -16,7 +16,7 @@ Evidence is an agent-ready tool for creating reports using your data
 
 # This Repo
 
-This fork adds direct local SQLite and DuckDB reporting to Evidence.
+This fork adds direct local SQLite and DuckDB reporting, plus Windows authentication for local SQL Server connections.
 
 ## Local SQLite and DuckDB reports
 
@@ -42,6 +42,24 @@ SELECT * FROM orders LIMIT 100
 ````
 
 Local database files are not uploaded by `evidence launch`. To publish a report, configure a data source available to Evidence Studio. See the [CLI documentation](cli/README.md#local-sqlite-and-duckdb-reports) for more details.
+
+## Local SQL Server connections with Windows authentication
+
+On Windows, the Evidence CLI can connect to SQL Server as the signed-in user. Install [Microsoft ODBC Driver 18 for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server), then put this in your project's `connection.yaml`:
+
+```yaml
+type: sqlserver
+authentication: windows
+server: sql.example.com
+port: 1433
+database: analytics
+encrypt: true
+trust_cert: false
+```
+
+Run `evidence dev` to query the database. Leave out `user` and `password`; Windows authentication uses the CLI process's Windows identity. For a self-signed server certificate, set `trust_cert: true` to keep encryption while skipping certificate validation. Windows authentication cannot use the PEM `ssl_ca` or `ssl_ca_path` settings. If the ODBC driver is missing, Evidence shows installation instructions.
+
+This option is for local CLI connections. SQL logins remain the default when `authentication` is omitted, and Evidence Studio continues to use SQL logins. See the [SQL Server connector documentation](docs/direct-connectors/sqlserver.mdx#local-cli-windows-authentication) for more details.
 
 # Original Evidence README
 

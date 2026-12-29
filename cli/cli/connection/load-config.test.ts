@@ -314,6 +314,28 @@ describe('loadConnectionConfig', () => {
 			);
 			await expect(loadConnectionConfig(workDir)).rejects.toThrow(/server/);
 		});
+
+		it('rejects an unknown authentication mode', async () => {
+			await writeYaml(`${validBody}authentication: windos\n`);
+			await expect(loadConnectionConfig(workDir)).rejects.toThrow(
+				/authentication must be sql or windows/
+			);
+		});
+
+		it.skipIf(process.platform !== 'win32')('loads Windows auth without a SQL login', async () => {
+			await writeYaml(
+				`type: sqlserver\nauthentication: windows\nserver: sql.octocorp.example\nport: 1444\ndatabase: analytics\ntrust_cert: true\n`
+			);
+			const cfg = await loadConnectionConfig(workDir);
+			expect(cfg).toMatchObject({
+				type: 'sqlserver',
+				authentication: 'windows',
+				port: 1444,
+				trustServerCertificate: true
+			});
+			expect(cfg).not.toHaveProperty('user');
+			expect(cfg).not.toHaveProperty('password');
+		});
 	});
 
 	describe('athena', () => {
