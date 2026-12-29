@@ -15,6 +15,10 @@ Coordinate additions or renames at the repository root with a maintainer.
 - `docs/`
 - `patches/`
 
+## Local testing with real data
+
+Create and reuse `local_testing/` at the repository root as the Evidence project for tests that need real data. Keep its report pages, `connection.yaml`, local data files, and credentials there instead of creating a new project outside the repository for each test. The directory is gitignored; do not commit its contents. Run the local CLI against it with `bun run evd --project ./local_testing dev` (or another CLI command). Continue using `cli/test-environment` for fixture-based tests.
+
 ## Scripts
 
 Requires [Node](https://nodejs.org) 24+ and [Bun](https://bun.com) 1.5.
