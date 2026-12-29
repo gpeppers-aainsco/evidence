@@ -19,6 +19,7 @@ afterEach(() => {
 
 describe('shared output options', () => {
 	it('defaults to no explicit format and color on', () => {
+		delete process.env.NO_COLOR;
 		const { output } = parse('query', 'select 1');
 		expect(output.format).toBeNull();
 		expect(output.verbose).toBe(false);

@@ -4,6 +4,7 @@
 # Wrapped in a function so `return` exits the installer without killing the
 # user's PowerShell session when run via `irm ... | iex`.
 function Install-EvidenceCli {
+    param([string]$InstallDirectory, [switch]$SkipPathUpdate)
     $ErrorActionPreference = "Stop"
 
     $BlobBase = "https://gaamozau3jchzs3r.public.blob.vercel-storage.com/cli"
@@ -44,15 +45,22 @@ function Install-EvidenceCli {
         return
     }
 
-    # --- Download binary ---
+    $DllInfo = $VersionJson.duckdbDll
+    if (-not $DllInfo -or -not $DllInfo.url -or -not $DllInfo.sha256) {
+        throw "The Windows release manifest is missing duckdb.dll. Try again after the release is repaired."
+    }
+
+    # --- Download and verify both files before changing the installation ---
 
     $TmpFile = Join-Path $env:TEMP "evidence-download-$([System.IO.Path]::GetRandomFileName()).exe"
+    $TmpDll = Join-Path $env:TEMP "duckdb-download-$([System.IO.Path]::GetRandomFileName()).dll"
     $PrevProgressPreference = $ProgressPreference
 
     try {
         Write-Host "  Downloading Evidence CLI v$Version..."
         $ProgressPreference = "SilentlyContinue"
         Invoke-WebRequest -Uri $BinaryUrl -OutFile $TmpFile -UseBasicParsing
+        Invoke-WebRequest -Uri $DllInfo.url -OutFile $TmpDll -UseBasicParsing
         Write-Host "  Downloading Evidence CLI v$Version... done"
 
         # --- Verify checksum ---
@@ -68,25 +76,67 @@ function Install-EvidenceCli {
             }
             Write-Host "  OK Checksum verified"
         }
+        $ActualDllChecksum = (Get-FileHash -Path $TmpDll -Algorithm SHA256).Hash.ToLower()
+        if ($ActualDllChecksum -ne $DllInfo.sha256) {
+            throw "DuckDB DLL checksum mismatch (expected $($DllInfo.sha256), got $ActualDllChecksum)."
+        }
 
         # --- Install ---
 
-        $InstallDir = Join-Path $env:LOCALAPPDATA "Evidence\bin"
+        $InstallDir = if ($InstallDirectory) { $InstallDirectory } else { Join-Path $env:LOCALAPPDATA "Evidence\bin" }
         New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
 
         $EvidencePath = Join-Path $InstallDir "evidence.exe"
         $EvdPath = Join-Path $InstallDir "evd.exe"
-
-        Move-Item -Force -Path $TmpFile -Destination $EvidencePath
-        Copy-Item -Force -Path $EvidencePath -Destination $EvdPath
+        $DllPath = Join-Path $InstallDir "duckdb.dll"
+        $BackupSuffix = [guid]::NewGuid().ToString("N")
+        $EvidenceBackup = "$EvidencePath.$BackupSuffix.old"
+        $EvdBackup = "$EvdPath.$BackupSuffix.old"
+        $DllBackup = "$DllPath.$BackupSuffix.old"
+        $HadEvidence = $false
+        $HadEvd = $false
+        $HadDll = $false
+        $NewEvidence = $false
+        $NewEvd = $false
+        $NewDll = $false
+        try {
+            if (Test-Path -LiteralPath $DllPath) {
+                Move-Item -LiteralPath $DllPath -Destination $DllBackup
+                $HadDll = $true
+            }
+            Move-Item -LiteralPath $TmpDll -Destination $DllPath
+            $NewDll = $true
+            if (Test-Path -LiteralPath $EvidencePath) {
+                Move-Item -LiteralPath $EvidencePath -Destination $EvidenceBackup
+                $HadEvidence = $true
+            }
+            Move-Item -LiteralPath $TmpFile -Destination $EvidencePath
+            $NewEvidence = $true
+            if (Test-Path -LiteralPath $EvdPath) {
+                Move-Item -LiteralPath $EvdPath -Destination $EvdBackup
+                $HadEvd = $true
+            }
+            Copy-Item -LiteralPath $EvidencePath -Destination $EvdPath
+            $NewEvd = $true
+        } catch {
+            if ($NewEvd) { Remove-Item -LiteralPath $EvdPath -Force -ErrorAction SilentlyContinue }
+            if ($HadEvd) { Move-Item -LiteralPath $EvdBackup -Destination $EvdPath -ErrorAction SilentlyContinue }
+            if ($NewEvidence) { Remove-Item -LiteralPath $EvidencePath -Force -ErrorAction SilentlyContinue }
+            if ($HadEvidence) { Move-Item -LiteralPath $EvidenceBackup -Destination $EvidencePath -ErrorAction SilentlyContinue }
+            if ($NewDll) { Remove-Item -LiteralPath $DllPath -Force -ErrorAction SilentlyContinue }
+            if ($HadDll) { Move-Item -LiteralPath $DllBackup -Destination $DllPath -ErrorAction SilentlyContinue }
+            throw "Installation failed; close running Evidence processes if duckdb.dll is in use. $($_.Exception.Message)"
+        }
+        Remove-Item -LiteralPath $EvidenceBackup, $EvdBackup, $DllBackup -Force -ErrorAction SilentlyContinue
 
         Write-Host "  OK Installed to $EvidencePath"
         Write-Host "  OK Created alias: $EvdPath"
+        Write-Host "  OK Installed duckdb.dll"
 
         # --- Add to PATH ---
 
         $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
-        if ($UserPath -notlike "*$InstallDir*") {
+        if (-not $SkipPathUpdate -and $UserPath -notlike "*$InstallDir*") {
             $NewPath = if ($UserPath) { "$UserPath;$InstallDir" } else { $InstallDir }
             [Environment]::SetEnvironmentVariable("Path", $NewPath, "User")
             $env:Path = "$env:Path;$InstallDir"
@@ -141,7 +191,8 @@ function Install-EvidenceCli {
     } finally {
         $ProgressPreference = $PrevProgressPreference
         Remove-Item -Force $TmpFile -ErrorAction SilentlyContinue
+        Remove-Item -Force $TmpDll -ErrorAction SilentlyContinue
     }
 }
 
-Install-EvidenceCli
+if ($env:EVIDENCE_INSTALLER_TEST -ne '1') { Install-EvidenceCli }

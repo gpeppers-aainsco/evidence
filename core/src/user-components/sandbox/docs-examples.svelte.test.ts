@@ -87,7 +87,7 @@ function enclosed(body: string, open: string, close: string): string[] {
 function collectSnippets(): Snippet[] {
 	const snippets: Snippet[] = [];
 	for (const path of mdxFiles(DOCS)) {
-		const file = relative(REPO, path);
+		const file = relative(REPO, path).replaceAll('\\', '/');
 		const text = readFileSync(path, 'utf8');
 		for (const fence of fences(text)) {
 			const parts: { sdk: Snippet['sdk']; code: string }[] = [];

@@ -26,6 +26,7 @@ import { put } from '@vercel/blob';
 import { platform, arch } from 'os';
 import semver from 'semver';
 import { MINIMUM_CLI_VERSION } from './minimum-version.ts';
+import { stageWindowsDuckdbDll, duckdbDllManifest } from './windows-duckdb-asset.ts';
 
 // --- Config ---
 
@@ -129,6 +130,7 @@ const STAGING_DIR = join(CLI_DIR, '.release-staging');
 execSync(`mkdir -p "${STAGING_DIR}"`);
 
 const binaries: Record<string, string> = {};
+let windowsDuckdbDll: string | undefined;
 
 try {
 	for (const target of targets) {
@@ -152,11 +154,20 @@ try {
 			}
 			execSync(`mv "${defaultBinary}" "${stagedPath}"`);
 			console.log(`  Built: ${stagedPath}`);
+			if (isWindows) {
+				windowsDuckdbDll = stageWindowsDuckdbDll(DIST_DIR, STAGING_DIR);
+			}
 		} else {
 			if (!existsSync(stagedPath)) {
 				console.error(`Binary not found: ${stagedPath}`);
 				console.error('Run without --upload-only to build first.');
 				process.exit(1);
+			}
+			if (isWindows) {
+				windowsDuckdbDll = join(STAGING_DIR, 'duckdb.dll');
+				if (!existsSync(windowsDuckdbDll)) {
+					throw new Error(`DuckDB DLL not found: ${windowsDuckdbDll}`);
+				}
 			}
 		}
 
@@ -168,6 +179,19 @@ try {
 		writeFileSync(BUILD_DEFAULTS_PATH, PROD_BUILD_DEFAULTS);
 		console.log('  Restored build-defaults.ts');
 	}
+}
+
+let duckdbDll: { url: string; sha256: string } | undefined;
+if (windowsDuckdbDll) {
+	const data = readFileSync(windowsDuckdbDll);
+	const blob = await put(`${blobPrefix}/duckdb.dll`, data, {
+		access: 'public',
+		addRandomSuffix: false,
+		allowOverwrite: force,
+		token
+	});
+	duckdbDll = duckdbDllManifest(blob.url, windowsDuckdbDll);
+	console.log(`  ✔ ${blob.url} (sha256:${duckdbDll.sha256.slice(0, 12)}…)`);
 }
 
 // --- Upload to Vercel Blob ---
@@ -260,9 +284,11 @@ if (localOnly) {
 			const existing = (await res.json()) as {
 				binaries?: Record<string, string>;
 				checksums?: Record<string, string>;
+				duckdbDll?: { url: string; sha256: string };
 			};
 			existingBinaries = existing.binaries ?? {};
 			existingChecksums = existing.checksums ?? {};
+			duckdbDll ??= existing.duckdbDll;
 		}
 	} catch {
 		// First release — no existing version.json
@@ -273,7 +299,8 @@ const versionJson = {
 	latest: VERSION,
 	minimum: MINIMUM_CLI_VERSION,
 	binaries: { ...existingBinaries, ...binaryUrls },
-	checksums: { ...existingChecksums, ...binaryChecksums }
+	checksums: { ...existingChecksums, ...binaryChecksums },
+	duckdbDll
 };
 
 console.log('\n  Uploading cli/version.json...');

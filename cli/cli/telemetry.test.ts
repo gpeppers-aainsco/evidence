@@ -140,8 +140,25 @@ describe('isSandbox', () => {
 
 describe('machine id and preference files', () => {
 	let home: string;
-	const ENV_VARS = ['HOME', ...CI_VARS, 'EVIDENCE_TELEMETRY_DISABLED', 'DO_NOT_TRACK'];
+	const ENV_VARS = [
+		'HOME',
+		'USERPROFILE',
+		...CI_VARS,
+		'EVIDENCE_TELEMETRY_DISABLED',
+		'DO_NOT_TRACK'
+	];
 	let saved: Record<string, string | undefined>;
+	function setTestTmpdir(dir: string): () => void {
+		const vars = process.platform === 'win32' ? ['TMPDIR', 'TMP', 'TEMP'] : ['TMPDIR'];
+		const previous = Object.fromEntries(vars.map((name) => [name, process.env[name]]));
+		for (const name of vars) process.env[name] = dir;
+		return () => {
+			for (const name of vars) {
+				if (previous[name] === undefined) delete process.env[name];
+				else process.env[name] = previous[name];
+			}
+		};
+	}
 
 	beforeEach(async () => {
 		saved = Object.fromEntries(ENV_VARS.map((k) => [k, process.env[k]]));
@@ -149,6 +166,7 @@ describe('machine id and preference files', () => {
 		for (const k of ENV_VARS) delete process.env[k];
 		home = await mkdtemp(join(tmpdir(), 'evd-home-'));
 		process.env.HOME = home;
+		if (process.platform === 'win32') process.env.USERPROFILE = home;
 		vi.resetModules();
 	});
 
@@ -175,8 +193,7 @@ describe('machine id and preference files', () => {
 		// A regular file where ~/.evd should be makes mkdir fail.
 		await writeFile(join(home, '.evd'), 'not a directory');
 		const tmp = await mkdtemp(join(tmpdir(), 'evd-tmp-'));
-		const savedTmp = process.env.TMPDIR;
-		process.env.TMPDIR = tmp;
+		const restoreTmpdir = setTestTmpdir(tmp);
 		try {
 			const first = await (await import('./telemetry.ts')).getMachineId();
 			expect(first.source).toBe('tmp');
@@ -190,55 +207,62 @@ describe('machine id and preference files', () => {
 			// Private directory, not a bare file in a shared tmp.
 			const dir = await lstat(join(tmp, `evd-${process.getuid?.() ?? 'u'}`));
 			expect(dir.isDirectory()).toBe(true);
-			expect(dir.mode & 0o777).toBe(0o700);
+			if (process.platform !== 'win32') expect(dir.mode & 0o777).toBe(0o700);
 		} finally {
-			if (savedTmp === undefined) delete process.env.TMPDIR;
-			else process.env.TMPDIR = savedTmp;
+			restoreTmpdir();
 			await rm(tmp, { recursive: true, force: true });
 		}
 	});
 
-	it('refuses a planted symlink or non-id content at the tmp fallback path', async () => {
+	it.skipIf(process.platform === 'win32')(
+		'refuses a planted symlink at the tmp fallback path',
+		async () => {
+			await writeFile(join(home, '.evd'), 'not a directory');
+			const tmp = await mkdtemp(join(tmpdir(), 'evd-tmp-'));
+			const restoreTmpdir = setTestTmpdir(tmp);
+			const evdDir = join(tmp, `evd-${process.getuid?.() ?? 'u'}`);
+			try {
+				// Another local user pre-creates our path as a symlink to a file they want us to clobber.
+				await mkdir(evdDir, { recursive: true });
+				const victim = join(tmp, 'victim');
+				await writeFile(victim, 'important');
+				await symlink(victim, join(evdDir, 'machine-id'));
+				expect(await (await import('./telemetry.ts')).getMachineId()).toEqual({
+					id: null,
+					created: false,
+					source: null
+				});
+				expect(await readFile(victim, 'utf-8')).toBe('important');
+			} finally {
+				restoreTmpdir();
+				await rm(tmp, { recursive: true, force: true });
+			}
+		}
+	);
+
+	it('refuses non-id content at the tmp fallback path', async () => {
 		await writeFile(join(home, '.evd'), 'not a directory');
 		const tmp = await mkdtemp(join(tmpdir(), 'evd-tmp-'));
-		const savedTmp = process.env.TMPDIR;
-		process.env.TMPDIR = tmp;
-		const evdDir = join(tmp, `evd-${process.getuid?.() ?? 'u'}`);
+		const restoreTmpdir = setTestTmpdir(tmp);
 		try {
-			// Another local user pre-creates our path as a symlink to a file they want us to clobber.
+			const evdDir = join(tmp, `evd-${process.getuid?.() ?? 'u'}`);
 			await mkdir(evdDir, { recursive: true });
-			const victim = join(tmp, 'victim');
-			await writeFile(victim, 'important');
-			await symlink(victim, join(evdDir, 'machine-id'));
-			expect(await (await import('./telemetry.ts')).getMachineId()).toEqual({
-				id: null,
-				created: false,
-				source: null
-			});
-			expect(await readFile(victim, 'utf-8')).toBe('important');
-
-			// Planted garbage is not adopted as an identity either.
-			await rm(join(evdDir, 'machine-id'));
 			await writeFile(join(evdDir, 'machine-id'), 'attacker-chosen-id');
-			vi.resetModules();
 			expect((await (await import('./telemetry.ts')).getMachineId()).id).toBeNull();
 		} finally {
-			if (savedTmp === undefined) delete process.env.TMPDIR;
-			else process.env.TMPDIR = savedTmp;
+			restoreTmpdir();
 			await rm(tmp, { recursive: true, force: true });
 		}
 	});
 
 	it('returns null instead of a throwaway id when nothing is writable', async () => {
 		await writeFile(join(home, '.evd'), 'not a directory');
-		const savedTmp = process.env.TMPDIR;
-		process.env.TMPDIR = join(home, '.evd');
+		const restoreTmpdir = setTestTmpdir(join(home, '.evd'));
 		try {
 			const result = await (await import('./telemetry.ts')).getMachineId();
 			expect(result).toEqual({ id: null, created: false, source: null });
 		} finally {
-			if (savedTmp === undefined) delete process.env.TMPDIR;
-			else process.env.TMPDIR = savedTmp;
+			restoreTmpdir();
 		}
 	});
 

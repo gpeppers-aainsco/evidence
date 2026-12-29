@@ -39,7 +39,7 @@ describe('readLocalAgentFiles', () => {
 		]);
 	});
 
-	it('refuses a symlinked agent/ subfolder and skips symlinks inside one', async () => {
+	it.skipIf(process.platform === 'win32')('refuses a symlinked agent/ subfolder and skips symlinks inside one', async () => {
 		const outside = await mkdtemp(path.join(os.tmpdir(), 'evals-outside-'));
 		try {
 			await writeFile(path.join(outside, 'secret.txt'), 'secret');

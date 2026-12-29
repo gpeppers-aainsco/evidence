@@ -6,6 +6,7 @@ import {
 	getPlatformKey,
 	windowsAliasPath,
 	syncWindowsAlias,
+	replaceUpgradeFiles,
 	SUPPORTED_PLATFORMS
 } from './upgrade.ts';
 
@@ -101,5 +102,42 @@ describe('syncWindowsAlias', () => {
 		await syncWindowsAlias(current);
 
 		expect(logSpy).not.toHaveBeenCalled();
+	});
+});
+
+describe('replaceUpgradeFiles', () => {
+	let dir: string;
+
+	beforeEach(async () => {
+		dir = await mkdtemp(path.join(tmpdir(), 'evd-upgrade-assets-'));
+	});
+
+	afterEach(async () => {
+		await rm(dir, { recursive: true, force: true });
+	});
+
+	it('replaces the Windows executable and DuckDB DLL together', async () => {
+		const binary = path.join(dir, 'evidence.exe');
+		const dll = path.join(dir, 'duckdb.dll');
+		await writeFile(binary, 'old executable');
+		await writeFile(dll, 'old DuckDB');
+		await replaceUpgradeFiles(
+			binary,
+			Buffer.from('new executable'),
+			Buffer.from('DuckDB 2.0.1'),
+			true
+		);
+		expect(await readFile(binary, 'utf8')).toBe('new executable');
+		expect(await readFile(dll, 'utf8')).toBe('DuckDB 2.0.1');
+	});
+
+	it('restores the old DLL if the executable cannot be replaced', async () => {
+		const binary = path.join(dir, 'missing.exe');
+		const dll = path.join(dir, 'duckdb.dll');
+		await writeFile(dll, 'old DuckDB');
+		await expect(
+			replaceUpgradeFiles(binary, Buffer.from('new executable'), Buffer.from('DuckDB 2.0.1'), true)
+		).rejects.toThrow();
+		expect(await readFile(dll, 'utf8')).toBe('old DuckDB');
 	});
 });

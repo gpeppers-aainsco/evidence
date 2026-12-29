@@ -276,10 +276,24 @@ export default function adapter(options = {}) {
 
 			// Databricks kernel (CLI is Thrift-only) and vite (source-mode only) never load from the binary.
 			// `svelte` condition: some Svelte libraries (e.g. runed 0.28) export nothing else.
-			const bundleWindowsDuckdb =
-				process.platform === 'win32' &&
-				isWindows &&
-				(!opts.target || opts.target === 'windows-x64');
+			const duckdbTarget =
+				opts.target ??
+				(process.platform === 'win32'
+					? `windows-${process.arch}`
+					: process.platform === 'darwin'
+						? `darwin-${process.arch}`
+						: `${process.platform}-${process.arch}`);
+			const duckdbPlatformPackages = [
+				'@duckdb/node-bindings-darwin-arm64',
+				'@duckdb/node-bindings-darwin-x64',
+				'@duckdb/node-bindings-linux-arm64',
+				'@duckdb/node-bindings-linux-arm64-musl',
+				'@duckdb/node-bindings-linux-x64',
+				'@duckdb/node-bindings-linux-x64-musl',
+				'@duckdb/node-bindings-win32-arm64',
+				'@duckdb/node-bindings-win32-x64'
+			];
+			const includedDuckdbPackage = `@duckdb/node-bindings-${duckdbTarget.replace('windows-', 'win32-')}`;
 			const bunArgs = [
 				'build',
 				'--compile',
@@ -290,19 +304,10 @@ export default function adapter(options = {}) {
 				'--external',
 				'vite'
 			];
-			if (bundleWindowsDuckdb) {
-				// Bun embeds the Windows .node addon. Exclude optional bindings for
-				// other platforms, which pnpm does not install on this host.
-				bunArgs.push(
-					'--external',
-					'@duckdb/node-bindings-darwin-*',
-					'--external',
-					'@duckdb/node-bindings-linux-*',
-					'--external',
-					'@duckdb/node-bindings-win32-arm64'
-				);
-			} else {
-				bunArgs.push('--external', '@duckdb/node-bindings-*');
+			// Keep only the target addon in the executable. pnpm installs all
+			// optional architectures for cross-compilation (package.json).
+			for (const packageName of duckdbPlatformPackages) {
+				if (packageName !== includedDuckdbPackage) bunArgs.push('--external', packageName);
 			}
 			if (isWindows) {
 				// Databricks enables its optional lz4 addon only for compressed results.
@@ -327,7 +332,7 @@ export default function adapter(options = {}) {
 			bunArgs.push(entryPoint, '--outfile', outFile);
 			const result = spawnSync('bun', bunArgs, { stdio: 'inherit' });
 			if (result.status !== 0) throw new Error(`bun build exited with code ${result.status}`);
-			if (bundleWindowsDuckdb) {
+			if (duckdbTarget === 'windows-x64') {
 				// The embedded addon loads duckdb.dll through the Windows DLL search path.
 				// Ship it beside the executable; index.ts adds that directory to PATH.
 				const adapterRequire = createRequire(import.meta.url);

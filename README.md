@@ -16,7 +16,7 @@ Evidence is an agent-ready tool for creating reports using your data
 
 # This Repo
 
-This fork adds direct local SQLite and DuckDB reporting, plus Windows authentication for local SQL Server connections.
+This fork adds direct local SQLite and DuckDB reporting, upgrades local DuckDB to 2.0.1 LTS, and supports Windows authentication for local SQL Server connections.
 
 ## Local SQLite and DuckDB reports
 
@@ -30,6 +30,8 @@ file: ./data/report.sqlite
 ```
 
 For DuckDB, use `type: duckdb` and a path such as `./data/report.duckdb`. Paths are relative to the project root. The database file must already exist; Evidence opens it read only.
+
+DuckDB 2.0.1 reads existing 1.x database files. Files newly created with DuckDB 2.0 cannot be opened by DuckDB 1.x. SQL written for 1.x may need updates: use `lambda x: ...` instead of `x -> ...`, and note that `~` and `!~` now perform partial regular-expression matches. See the [CLI compatibility notes](cli/README.md#duckdb-20-sql-and-file-compatibility) for other changes. Packaged Windows CLI installs and upgrades include the required `duckdb.dll` alongside the executable.
 
 Run `evidence dev` to use the file in SQL queries and report components. For example:
 

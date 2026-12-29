@@ -19,13 +19,13 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24.22.2'
-          cache: 'pnpm'
+          node-version: "24.22.2"
+          cache: "pnpm"
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: '1.3.11' # 1.3.12 has a broken macOS code signature bug (oven-sh/bun#29270)
+          bun-version: "1.3.11" # 1.3.12 has a broken macOS code signature bug (oven-sh/bun#29270)
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -35,3 +35,69 @@ jobs:
 
       - name: Smoke test
         run: ./cli/dist/evidence version
+
+      - name: Smoke test packaged DuckDB
+        run: bash ./cli/scripts/smoke-duckdb.sh ./cli/dist/evidence
+
+  macos-duckdb:
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.2"
+          cache: "pnpm"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.11"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build CLI
+        run: pnpm cli:build
+
+      - name: Smoke test packaged DuckDB
+        run: bash ./cli/scripts/smoke-duckdb.sh ./cli/dist/evidence
+
+  windows-duckdb:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.2"
+          cache: "pnpm"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.11"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build CLI
+        run: pnpm cli:build
+
+      - name: Smoke test packaged DuckDB
+        shell: pwsh
+        run: ./cli/scripts/smoke-duckdb.ps1 -BinaryPath ./cli/dist/evidence.exe -DllPath ./cli/dist/duckdb.dll
+
+      - name: Test Windows installer assets
+        shell: pwsh
+        run: ./cli/scripts/test-install-duckdb.ps1 -BinaryPath ./cli/dist/evidence.exe -DllPath ./cli/dist/duckdb.dll

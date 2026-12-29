@@ -54,6 +54,26 @@ and its platform native bindings. `evidence init --warehouse sqlite` and
 files are not uploaded by `evidence launch`; a published report needs a data
 source available to Studio.
 
+### DuckDB 2.0 SQL and file compatibility
+
+Local DuckDB reports use DuckDB 2.0.1 LTS. DuckDB 2.0 can read existing 1.x
+database files, and Evidence opens them read only. A file newly created by
+DuckDB 2.0 uses a storage format that DuckDB 1.x cannot read.
+
+Review SQL written for DuckDB 1.x before running it with 2.0:
+
+- Replace single-arrow lambdas such as `x -> x + 1` with
+  `lambda x: x + 1`. The old syntax is disabled by default.
+- `~` and `!~` now test for a partial regular-expression match. Anchor the
+  pattern with `^` and `$` when a whole-string match is intended.
+- Factorial `!` binds more tightly: `2 * 3!` now means `2 * (3!)`.
+- `X'…'` and `B'…'` literals now produce blob and bit string values.
+- Integer division (`//`) and modulo (`%`) by zero now throw an error.
+
+See the [DuckDB 2.0 migration guide](https://duckdb.org/docs/2.0/operations_manual/migration.html)
+for the full list of changes. Evidence uses DuckDB 2.0 behavior without enabling
+legacy compatibility settings.
+
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                              Build Time                                      │

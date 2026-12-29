@@ -82,6 +82,57 @@ export async function syncWindowsAlias(currentBinary: string): Promise<void> {
 	}
 }
 
+/** Swap an executable and its Windows DuckDB DLL, restoring both on failure. */
+export async function replaceUpgradeFiles(
+	currentBinary: string,
+	binaryData: Uint8Array,
+	dllData?: Uint8Array,
+	isWindows = process.platform === 'win32'
+): Promise<void> {
+	const dir = dirname(currentBinary);
+	const token = `${Date.now()}-${process.pid}`;
+	const tmpPath = join(dir, `.evidence-upgrade-${token}${isWindows ? '.exe' : ''}`);
+	const backupPath = `${currentBinary}.old`;
+	const dllPath = join(dir, 'duckdb.dll');
+	const tmpDllPath = join(dir, `.duckdb-upgrade-${token}.dll`);
+	const backupDllPath = join(dir, `.duckdb-upgrade-${token}.old`);
+	await unlink(backupPath).catch(() => {});
+	try {
+		await writeFile(tmpPath, binaryData, { mode: 0o755 });
+		if (dllData) await writeFile(tmpDllPath, dllData);
+		let dllBackedUp = false;
+		let dllInstalled = false;
+		let binaryBackedUp = false;
+		let binaryInstalled = false;
+		try {
+			if (dllData) {
+				if (await exists(dllPath)) {
+					await rename(dllPath, backupDllPath);
+					dllBackedUp = true;
+				}
+				await rename(tmpDllPath, dllPath);
+				dllInstalled = true;
+			}
+			await rename(currentBinary, backupPath);
+			binaryBackedUp = true;
+			await rename(tmpPath, currentBinary);
+			binaryInstalled = true;
+			if (!isWindows) await chmod(currentBinary, 0o755);
+		} catch (err) {
+			if (binaryInstalled) await unlink(currentBinary).catch(() => {});
+			if (binaryBackedUp) await rename(backupPath, currentBinary).catch(() => {});
+			if (dllInstalled) await unlink(dllPath).catch(() => {});
+			if (dllBackedUp) await rename(backupDllPath, dllPath).catch(() => {});
+			throw err;
+		}
+		await unlink(backupPath).catch(() => {});
+		if (dllBackedUp) await unlink(backupDllPath).catch(() => {});
+	} finally {
+		await unlink(tmpPath).catch(() => {});
+		await unlink(tmpDllPath).catch(() => {});
+	}
+}
+
 function printInstallerFallback(): void {
 	console.error('    You can also reinstall the latest version directly:');
 	console.error(`      Windows:      irm ${INSTALL_PS1_URL} | iex`);
@@ -101,10 +152,6 @@ export async function upgrade(): Promise<void> {
 	const isWindows = process.platform === 'win32';
 	const currentBinary = process.execPath;
 	const dir = dirname(currentBinary);
-	const backupPath = `${currentBinary}.old`;
-
-	// Windows can't delete a running exe, so the last upgrade's backup is still here.
-	await unlink(backupPath).catch(() => {});
 
 	console.log('  Checking for updates...\n');
 
@@ -129,6 +176,11 @@ export async function upgrade(): Promise<void> {
 	const binaryUrl = result.binaries[platformKey];
 	if (!binaryUrl) {
 		console.error(`  ✖ No binary available for ${platformKey}.`);
+		printInstallerFallback();
+		process.exit(1);
+	}
+	if (isWindows && (!result.duckdbDll?.url || !result.duckdbDll.sha256)) {
+		console.error('  ✖ The Windows release is missing its DuckDB DLL.');
 		printInstallerFallback();
 		process.exit(1);
 	}
@@ -184,44 +236,43 @@ export async function upgrade(): Promise<void> {
 				process.exit(1);
 			}
 		}
-
-		const tmpPath = join(dir, `.evidence-upgrade-${Date.now()}${isWindows ? '.exe' : ''}`);
-
-		// Rename-swap works on Windows too: a running exe can be renamed, just not written or deleted.
-		try {
-			await writeFile(tmpPath, data, { mode: 0o755 });
-		} catch (err) {
-			const code = (err as NodeJS.ErrnoException | undefined)?.code;
-			if (code === 'EACCES' || code === 'EPERM') {
-				console.error(`\n  ✖ Permission denied writing to ${dir}`);
-				console.error(
-					isWindows
-						? `    Try again from an elevated (Administrator) terminal.\n`
-						: `    Try: sudo evidence upgrade\n`
+		let dllData: Uint8Array | undefined;
+		if (isWindows) {
+			const dllInfo = result.duckdbDll!;
+			const dllResponse = await fetch(dllInfo.url);
+			if (!dllResponse.ok) {
+				throw new Error(
+					`DuckDB DLL download failed: ${dllResponse.status} ${dllResponse.statusText}`
 				);
-				process.exit(1);
 			}
-			throw err;
-		}
-		await rename(currentBinary, backupPath);
-
-		try {
-			await rename(tmpPath, currentBinary);
-			if (!isWindows) await chmod(currentBinary, 0o755);
-		} catch (err) {
-			// Rollback if rename fails
-			await rename(backupPath, currentBinary).catch(() => {});
-			await unlink(tmpPath).catch(() => {});
-			throw err;
+			dllData = new Uint8Array(await dllResponse.arrayBuffer());
+			const actualDllHash = createHash('sha256').update(dllData).digest('hex');
+			if (actualDllHash !== dllInfo.sha256) {
+				throw new Error(
+					`DuckDB DLL checksum mismatch (expected ${dllInfo.sha256}, got ${actualDllHash})`
+				);
+			}
 		}
 
-		await unlink(backupPath).catch(() => {});
+		// Rename-swap works on Windows too: a running exe can be renamed, just not overwritten.
+		await replaceUpgradeFiles(currentBinary, data, dllData, isWindows);
 
 		console.log(`  ✔ Upgraded to v${result.latest}.`);
 		if (isWindows) await syncWindowsAlias(currentBinary);
 		console.log(`    Run \`evidence version\` to confirm.`);
 	} catch (err) {
 		console.error(`  ✖ Upgrade failed: ${err instanceof Error ? err.message : err}`);
+		const code = (err as NodeJS.ErrnoException | undefined)?.code;
+		if (code === 'EACCES' || code === 'EPERM') {
+			console.error(`    Permission denied writing to ${dir}.`);
+			console.error(
+				isWindows
+					? '    Try an elevated (Administrator) terminal.'
+					: '    Try: sudo evidence upgrade'
+			);
+		}
+		if (isWindows)
+			console.error('    Close any running Evidence processes and retry if duckdb.dll is in use.');
 		printInstallerFallback();
 		process.exit(1);
 	}

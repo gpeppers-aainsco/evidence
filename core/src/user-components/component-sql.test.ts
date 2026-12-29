@@ -56,7 +56,7 @@ function tagsConstructingQuery(): Map<string, string[]> {
 			continue;
 		const tagDir = owningTagDir(file);
 		if (!tagDir) throw new Error(`${file} constructs a Query outside any tag`);
-		const key = path.relative(tagsDir, tagDir);
+		const key = path.relative(tagsDir, tagDir).replaceAll('\\', '/');
 		byTag.set(key, [...(byTag.get(key) ?? []), path.relative(tagsDir, file)]);
 	}
 	return byTag;
@@ -113,7 +113,10 @@ describe('component SQL contract', () => {
 
 	it('tags without a Query export no `sql`', () => {
 		for (const [file, component] of Object.entries(userComponents)) {
-			const tagKey = path.dirname(file).replace(/^\.\/tags\//, '');
+			const tagKey = path
+				.dirname(file)
+				.replaceAll('\\', '/')
+				.replace(/^\.\/tags\//, '');
 			if (byTag.has(tagKey) || RENDERS_A_QUERYING_TAG.has(tagKey)) continue;
 			expect(component?.sql, `${tagKey} exports sql but constructs no Query`).toBeUndefined();
 		}

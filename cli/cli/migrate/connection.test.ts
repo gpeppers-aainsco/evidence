@@ -143,7 +143,7 @@ describe('migrateConnection', () => {
 		);
 	});
 
-	describe('symlink and path containment', () => {
+	describe.skipIf(process.platform === 'win32')('symlink and path containment', () => {
 		it('refuses to read or overwrite connection.yaml when it is a symlink pointing outside projectRoot', async () => {
 			await seedLegacySource(projectDir);
 			const outsideTarget = path.join(outsideDir, 'victim.yaml');
@@ -272,7 +272,7 @@ describe('migrate containment and end-to-end', () => {
 		expect(page).toContain('{{ /queries/shop/orders }}');
 	});
 
-	it('refuses to overwrite outside files when evidence.config.yaml is a symlink', async () => {
+	it.skipIf(process.platform === 'win32')('refuses to overwrite outside files when evidence.config.yaml is a symlink', async () => {
 		const outsideConfig = path.join(outsideDir, 'outside-config.yaml');
 		await writeFile(outsideConfig, 'plugins: {}\n', 'utf-8');
 		await symlink(outsideConfig, path.join(projectDir, 'evidence.config.yaml'));
@@ -301,7 +301,7 @@ describe('migrate containment and end-to-end', () => {
 		expect(await readFile(outsidePage, 'utf-8')).toBe(originalMd);
 	});
 
-	it('refuses to follow a symlinked page or subdirectory inside pages/', async () => {
+	it.skipIf(process.platform === 'win32')('refuses to follow a symlinked page or subdirectory inside pages/', async () => {
 		const outsidePage = path.join(outsideDir, 'outside-page.md');
 		const originalMd = '<LineChart data={q} x=a y=b />\n';
 		await writeFile(outsidePage, originalMd, 'utf-8');

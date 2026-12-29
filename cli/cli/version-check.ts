@@ -21,6 +21,7 @@ export interface VersionInfo {
 	minimum: string;
 	binaries: Record<string, string>;
 	checksums?: Record<string, string>;
+	duckdbDll?: { url: string; sha256: string };
 }
 
 export interface VersionCheckResult {
@@ -30,6 +31,7 @@ export interface VersionCheckResult {
 	updateRequired: boolean;
 	binaries: Record<string, string>;
 	checksums?: Record<string, string>;
+	duckdbDll?: { url: string; sha256: string };
 }
 
 interface CachedVersion {
@@ -37,6 +39,7 @@ interface CachedVersion {
 	minimum: string;
 	binaries: Record<string, string>;
 	checksums?: Record<string, string>;
+	duckdbDll?: { url: string; sha256: string };
 	checkedAt: number;
 }
 
@@ -73,6 +76,7 @@ async function writeCache(info: VersionInfo): Promise<void> {
 		minimum: info.minimum,
 		binaries: info.binaries,
 		checksums: info.checksums,
+		duckdbDll: info.duckdbDll,
 		checkedAt: Date.now()
 	};
 	try {
@@ -133,7 +137,8 @@ export async function checkVersion(force = false): Promise<VersionCheckResult | 
 			updateAvailable: compareVersions(VERSION, cached.latest) < 0,
 			updateRequired: compareVersions(VERSION, cached.minimum) < 0,
 			binaries: cached.binaries,
-			checksums: cached.checksums
+			checksums: cached.checksums,
+			duckdbDll: cached.duckdbDll
 		};
 	}
 
@@ -150,7 +155,8 @@ export async function checkVersion(force = false): Promise<VersionCheckResult | 
 		updateAvailable: compareVersions(VERSION, info.latest) < 0,
 		updateRequired: compareVersions(VERSION, info.minimum) < 0,
 		binaries: info.binaries,
-		checksums: info.checksums
+		checksums: info.checksums,
+		duckdbDll: info.duckdbDll
 	};
 }
 

@@ -1,6 +1,25 @@
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import path from 'path';
+import { readdirSync, readFileSync } from 'node:fs';
+
+const coreRoot = path.resolve(import.meta.dirname, 'core');
+
+// chdb does not publish a Windows native addon. Run its SQL suites on Linux CI.
+function windowsChdbTests(dir: string): string[] {
+	const excluded: string[] = [];
+	for (const entry of readdirSync(dir, { withFileTypes: true })) {
+		const file = path.join(dir, entry.name);
+		if (entry.isDirectory()) excluded.push(...windowsChdbTests(file));
+		else if (/\.(test|spec)\.ts$/.test(entry.name) && readFileSync(file, 'utf8').includes('ch-parse')) {
+			excluded.push(path.relative(coreRoot, file).replaceAll('\\', '/'));
+		}
+	}
+	return excluded;
+}
+
+const chdbExclusions =
+	process.platform === 'win32' ? windowsChdbTests(path.resolve(coreRoot, 'src')) : [];
 
 /**
  * Root vitest config for core tests.
@@ -46,8 +65,9 @@ export default defineConfig({
 	},
 	test: {
 		name: 'core',
-		root: path.resolve(import.meta.dirname, './core'),
+		root: coreRoot,
 		include: ['src/**/*.{test,spec}.{js,ts}'],
+		exclude: [...configDefaults.exclude, ...chdbExclusions],
 		globals: true,
 		environment: 'node',
 		pool: 'forks',

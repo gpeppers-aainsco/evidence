@@ -53,7 +53,7 @@ interface SandboxOptions {
 	writableUsrLocalBin?: boolean;
 }
 
-describe('cli/scripts/install.sh security and installation behavior', () => {
+describe.skipIf(process.platform === 'win32')('cli/scripts/install.sh security and installation behavior', () => {
 	let sandbox: string;
 
 	beforeEach(() => {

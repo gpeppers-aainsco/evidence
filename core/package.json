@@ -32,7 +32,7 @@
 	},
 	"scripts": {
 		"check": "svelte-check --threshold error --tsconfig ./tsconfig.json",
-		"test": "vitest run --config ../vitest.config.ts"
+		"test": "node scripts/run-tests.mjs"
 	},
 	"peerDependencies": {
 		"svelte": "^5.0.0"

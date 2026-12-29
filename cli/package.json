@@ -46,7 +46,7 @@
 		"vite": "^7.3.2"
 	},
 	"dependencies": {
-		"@duckdb/node-api": "1.4.5-r.1",
+		"@duckdb/node-api": "2.0.1-r.2",
 		"@aws-sdk/client-athena": "^3.1161.0",
 		"@aws-sdk/credential-providers": "^3.1161.0",
 		"@azure/identity": "^4.14.1",

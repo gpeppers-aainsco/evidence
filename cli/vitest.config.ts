@@ -50,7 +50,7 @@ export default defineConfig({
 		]
 	},
 	test: {
-		include: ['cli/**/*.test.ts', 'src/**/*.test.ts'],
+		include: ['cli/**/*.test.ts', 'scripts/**/*.test.ts', 'src/**/*.test.ts'],
 		globals: true,
 		environment: 'node'
 	}

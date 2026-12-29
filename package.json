@@ -19,6 +19,11 @@
 		"evd": "bun cli/cli/index.ts --project cli/test-environment"
 	},
 	"pnpm": {
+		"supportedArchitectures": {
+			"os": ["win32", "darwin", "linux"],
+			"cpu": ["x64", "arm64"],
+			"libc": ["glibc", "musl"]
+		},
 		"overrides": {
 			"@ai-sdk/provider-utils@4": ">=4.0.33 <5",
 			"@opentelemetry/core": ">=2.8.0",
