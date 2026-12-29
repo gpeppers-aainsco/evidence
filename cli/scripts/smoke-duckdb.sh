@@ -7,6 +7,12 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/bin" "$WORK/project"
 cp "$BIN" "$WORK/bin/evidence"
 chmod +x "$WORK/bin/evidence"
+case "$(uname -s)" in
+  Darwin) LIBRARY=libduckdb.dylib ;;
+  Linux) LIBRARY=libduckdb.so ;;
+  *) echo 'Unsupported smoke test platform' >&2; exit 1 ;;
+esac
+cp "$(dirname "$BIN")/$LIBRARY" "$WORK/bin/$LIBRARY"
 
 export SMOKE_DUCKDB_FILE="$WORK/project/report.duckdb"
 cd "$(dirname "$0")/.."

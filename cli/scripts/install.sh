@@ -58,12 +58,29 @@ if [ -z "$BINARY_URL" ]; then
   exit 1
 fi
 
+LIBRARY_NAME=""
+LIBRARY_URL=""
+LIBRARY_CHECKSUM=""
+LIBRARY_SECTION="$(echo "$VERSION_JSON" | sed -n '/"duckdbLibraries"[[:space:]]*:/,/^[[:space:]]*}/p')"
+if [ -n "$LIBRARY_SECTION" ]; then
+  LIBRARY_NAME="libduckdb.so"
+  if [ "$os" = "darwin" ]; then LIBRARY_NAME="libduckdb.dylib"; fi
+  LIBRARY_URL="$(echo "$LIBRARY_SECTION" | sed -n "s/.*\"${PLATFORM}\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" | head -1)"
+  CHECKSUM_SECTION="$(echo "$VERSION_JSON" | sed -n '/"duckdbLibraryChecksums"[[:space:]]*:/,/^[[:space:]]*}/p')"
+  LIBRARY_CHECKSUM="$(echo "$CHECKSUM_SECTION" | sed -n "s/.*\"${PLATFORM}\"[[:space:]]*:[[:space:]]*\"\([a-f0-9]\{64\}\)\".*/\1/p" | head -1)"
+  if [ -z "$LIBRARY_URL" ] || [ -z "$LIBRARY_CHECKSUM" ]; then
+    echo "Error: DuckDB library or checksum missing for ${PLATFORM}."
+    exit 1
+  fi
+fi
+
 # --- Download binary ---
 
 TMPDIR="${TMPDIR:-/tmp}"
 TMP_WORKDIR="$(umask 077 && mktemp -d "${TMPDIR%/}/evidence-install.XXXXXXXX")"
 chmod 700 "$TMP_WORKDIR"
 TMP_FILE="${TMP_WORKDIR}/download"
+TMP_LIBRARY="${TMP_WORKDIR}/library"
 cleanup() { rm -rf "$TMP_WORKDIR"; }
 trap cleanup EXIT
 
@@ -80,20 +97,42 @@ while kill -0 "$CURL_PID" 2>/dev/null; do
 done
 wait "$CURL_PID"
 printf "\r  Downloading Evidence CLI v${VERSION}... done  \n"
+if [ -n "$LIBRARY_URL" ]; then
+  curl -fsSL "$LIBRARY_URL" -o "$TMP_LIBRARY"
+fi
 
 # --- Verify checksum ---
 
-CHECKSUM="$(echo "$VERSION_JSON" | sed -n "s/.*\"${PLATFORM}\"[[:space:]]*:[[:space:]]*\"\([a-f0-9]\{64\}\)\".*/\1/p" | tail -1)"
+sha256_file() {
+  if command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$1" | awk '{print $1}'
+  elif command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{print $1}'
+  else
+    echo "Error: shasum or sha256sum is required to verify downloads." >&2
+    exit 1
+  fi
+}
+
+BINARY_CHECKSUM_SECTION="$(echo "$VERSION_JSON" | sed -n '/"checksums"[[:space:]]*:/,/^[[:space:]]*}/p')"
+CHECKSUM="$(echo "$BINARY_CHECKSUM_SECTION" | sed -n "s/.*\"${PLATFORM}\"[[:space:]]*:[[:space:]]*\"\([a-f0-9]\{64\}\)\".*/\1/p" | head -1)"
 
 if [ -n "$CHECKSUM" ]; then
-  ACTUAL="$(shasum -a 256 "$TMP_FILE" 2>/dev/null | awk '{print $1}' \
-    || sha256sum "$TMP_FILE" 2>/dev/null | awk '{print $1}')"
+  ACTUAL="$(sha256_file "$TMP_FILE")"
   if [ "$ACTUAL" != "$CHECKSUM" ]; then
     echo "  ✖ Checksum mismatch (expected ${CHECKSUM}, got ${ACTUAL})."
     echo "  The download may be corrupted. Please try again."
     exit 1
   fi
   echo "  ✔ Checksum verified"
+fi
+
+if [ -n "$LIBRARY_URL" ]; then
+  ACTUAL_LIBRARY="$(sha256_file "$TMP_LIBRARY")"
+  if [ "$ACTUAL_LIBRARY" != "$LIBRARY_CHECKSUM" ]; then
+    echo "  ✖ DuckDB library checksum mismatch (expected ${LIBRARY_CHECKSUM}, got ${ACTUAL_LIBRARY})."
+    exit 1
+  fi
 fi
 
 chmod +x "$TMP_FILE"
@@ -103,6 +142,10 @@ chmod +x "$TMP_FILE"
 install_to() {
   INSTALL_DIR="$1"
   mkdir -p "$INSTALL_DIR"
+
+  if [ -n "$LIBRARY_URL" ]; then
+    mv "$TMP_LIBRARY" "${INSTALL_DIR}/${LIBRARY_NAME}"
+  fi
 
   mv "$TMP_FILE" "${INSTALL_DIR}/evidence"
   chmod +x "${INSTALL_DIR}/evidence"
@@ -124,6 +167,9 @@ else
   if command -v sudo >/dev/null 2>&1; then
     echo "  Installing to /usr/local/bin (requires sudo)..."
     sudo mkdir -p /usr/local/bin
+    if [ -n "$LIBRARY_URL" ]; then
+      sudo mv "$TMP_LIBRARY" "/usr/local/bin/${LIBRARY_NAME}"
+    fi
     sudo mv "$TMP_FILE" /usr/local/bin/evidence
     sudo chmod +x /usr/local/bin/evidence
     sudo ln -sf /usr/local/bin/evidence /usr/local/bin/evd

@@ -31,7 +31,7 @@ file: ./data/report.sqlite
 
 For DuckDB, use `type: duckdb` and a path such as `./data/report.duckdb`. Paths are relative to the project root. The database file must already exist; Evidence opens it read only.
 
-DuckDB 2.0.1 reads existing 1.x database files. Files newly created with DuckDB 2.0 cannot be opened by DuckDB 1.x. SQL written for 1.x may need updates: use `lambda x: ...` instead of `x -> ...`, and note that `~` and `!~` now perform partial regular-expression matches. See the [CLI compatibility notes](cli/README.md#duckdb-20-sql-and-file-compatibility) for other changes. Packaged Windows CLI installs and upgrades include the required `duckdb.dll` alongside the executable.
+DuckDB 2.0.1 reads existing 1.x database files. Files newly created with DuckDB 2.0 cannot be opened by DuckDB 1.x. SQL written for 1.x may need updates: use `lambda x: ...` instead of `x -> ...`, and note that `~` and `!~` now perform partial regular-expression matches. See the [CLI compatibility notes](cli/README.md#duckdb-20-sql-and-file-compatibility) for other changes. Packaged CLI builds install the matching DuckDB shared library alongside the executable (`duckdb.dll` on Windows, `libduckdb.so` on Linux, or `libduckdb.dylib` on macOS).
 
 Run `evidence dev` to use the file in SQL queries and report components. For example:
 

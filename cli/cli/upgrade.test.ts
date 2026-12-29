@@ -140,4 +140,20 @@ describe('replaceUpgradeFiles', () => {
 		).rejects.toThrow();
 		expect(await readFile(dll, 'utf8')).toBe('old DuckDB');
 	});
+
+	it('replaces a Linux executable and matching shared library', async () => {
+		const binary = path.join(dir, 'evidence');
+		const library = path.join(dir, 'libduckdb.so');
+		await writeFile(binary, 'old executable');
+		await writeFile(library, 'old DuckDB');
+		await replaceUpgradeFiles(
+			binary,
+			Buffer.from('new executable'),
+			Buffer.from('DuckDB 2.0.1'),
+			false,
+			'libduckdb.so'
+		);
+		expect(await readFile(binary, 'utf8')).toBe('new executable');
+		expect(await readFile(library, 'utf8')).toBe('DuckDB 2.0.1');
+	});
 });

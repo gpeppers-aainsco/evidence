@@ -53,13 +53,29 @@ import { signup } from './signup.ts';
 // Main
 // ============================================================================
 
-// Bun embeds DuckDB's Windows .node addon, which needs the adjacent duckdb.dll.
-// Include the executable directory in the Windows DLL search path before any
-// DuckDB query loads the addon. Source-mode Node/Bun remains unchanged.
+// Bun embeds the native .node addon, but DuckDB's shared library stays beside
+// the executable. Configure the loader before any DuckDB query loads the addon.
+// Source-mode Node/Bun remains unchanged because its runtime has no sidecar.
+const executableDir = path.dirname(process.execPath);
 if (process.platform === 'win32') {
-	const executableDir = path.dirname(process.execPath);
 	if (existsSync(path.join(executableDir, 'duckdb.dll'))) {
 		process.env.PATH = `${executableDir};${process.env.PATH ?? ''}`;
+	}
+} else if (process.platform === 'linux' || process.platform === 'darwin') {
+	const library = process.platform === 'linux' ? 'libduckdb.so' : 'libduckdb.dylib';
+	if (
+		existsSync(path.join(executableDir, library)) &&
+		process.env.EVIDENCE_DUCKDB_LIBRARY_PATH_READY !== '1'
+	) {
+		const loaderVariable = process.platform === 'linux' ? 'LD_LIBRARY_PATH' : 'DYLD_LIBRARY_PATH';
+		const previous = process.env[loaderVariable];
+		const execve = process.execve;
+		if (!execve) throw new Error('DuckDB native loading requires process.execve');
+		execve(process.execPath, [process.execPath, ...process.argv.slice(2)], {
+			...process.env,
+			[loaderVariable]: previous ? `${executableDir}:${previous}` : executableDir,
+			EVIDENCE_DUCKDB_LIBRARY_PATH_READY: '1'
+		});
 	}
 }
 

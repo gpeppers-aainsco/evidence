@@ -49,6 +49,8 @@ interface SandboxOptions {
 	uid?: number;
 	withSudo?: boolean;
 	checksumOverride?: string;
+	withDuckdbLibrary?: boolean;
+	libraryChecksumOverride?: string;
 	rewriteUsrLocalBin?: boolean;
 	writableUsrLocalBin?: boolean;
 }
@@ -151,6 +153,18 @@ fi
 `;
 		const expectedSha = createHash('sha256').update(binaryPayload).digest('hex');
 		const publishedSha = opts.checksumOverride ?? expectedSha;
+		const libraryPayload = 'duckdb shared library 2.0.1';
+		const librarySha =
+			opts.libraryChecksumOverride ?? createHash('sha256').update(libraryPayload).digest('hex');
+		const libraryUrls = Object.fromEntries(
+			['darwin-arm64', 'darwin-x64', 'linux-arm64', 'linux-x64'].map((platform) => [
+				platform,
+				`https://blob.example.test/cli/libduckdb-${platform}.${platform.startsWith('darwin') ? 'dylib' : 'so'}`
+			])
+		);
+		const libraryChecksums = Object.fromEntries(
+			Object.keys(libraryUrls).map((platform) => [platform, librarySha])
+		);
 
 		const versionJson = JSON.stringify(
 			{
@@ -167,7 +181,10 @@ fi
 					'darwin-x64': publishedSha,
 					'linux-arm64': publishedSha,
 					'linux-x64': publishedSha
-				}
+				},
+				...(opts.withDuckdbLibrary
+					? { duckdbLibraries: libraryUrls, duckdbLibraryChecksums: libraryChecksums }
+					: {})
 			},
 			null,
 			2
@@ -175,9 +192,11 @@ fi
 
 		const versionJsonFile = join(stateDir, 'version.json');
 		const payloadFile = join(stateDir, 'payload.bin');
+		const libraryPayloadFile = join(stateDir, 'library.bin');
 		const downloadMetaFile = join(stateDir, 'download-meta.json');
 		writeFileSync(versionJsonFile, versionJson);
 		writeFileSync(payloadFile, binaryPayload);
+		writeFileSync(libraryPayloadFile, libraryPayload);
 
 		const curlScriptJs = join(stateDir, 'curl.mjs');
 		writeFileSync(
@@ -205,15 +224,17 @@ if (outIdx !== -1 && args[outIdx + 1]) {
   const dest = args[outIdx + 1];
   const parentDir = dirname(dest);
   const parentStat = statSync(parentDir);
-  writeFileSync(
-    ${JSON.stringify(downloadMetaFile)},
-    JSON.stringify({
-      dest,
-      parentDir,
-      parentMode: parentStat.mode & 0o777
-    })
-  );
-  copyFileSync(${JSON.stringify(payloadFile)}, dest);
+  if (!url.includes('/libduckdb-')) {
+    writeFileSync(
+      ${JSON.stringify(downloadMetaFile)},
+      JSON.stringify({
+        dest,
+        parentDir,
+        parentMode: parentStat.mode & 0o777
+      })
+    );
+  }
+  copyFileSync(url.includes('/libduckdb-') ? ${JSON.stringify(libraryPayloadFile)} : ${JSON.stringify(payloadFile)}, dest);
   process.exit(0);
 }
 
@@ -320,6 +341,32 @@ exec "${process.execPath}" "${curlScriptJs}" "$@"
 		expect(readdirSync(tmpDir)).toEqual([]);
 		expect(existsSync(join(homeDir, '.local', 'bin', 'evidence'))).toBe(false);
 		expect(existsSync(untrustedMarker)).toBe(false);
+	});
+
+	it.each([
+		{ os: 'Linux', library: 'libduckdb.so' },
+		{ os: 'Darwin', library: 'libduckdb.dylib' }
+	])('installs the $os DuckDB shared library beside the executable', ({ os, library }) => {
+		const { res, homeDir } = runInstaller({
+			os,
+			withDuckdbLibrary: true,
+			rewriteUsrLocalBin: true
+		});
+		expect(res.status, res.stderr + res.stdout).toBe(0);
+		expect(readFileSync(join(homeDir, '.local', 'bin', library), 'utf8')).toBe(
+			'duckdb shared library 2.0.1'
+		);
+	});
+
+	it('rejects a DuckDB library checksum mismatch before replacing the executable', () => {
+		const { res, homeDir } = runInstaller({
+			withDuckdbLibrary: true,
+			libraryChecksumOverride: '0'.repeat(64),
+			rewriteUsrLocalBin: true
+		});
+		expect(res.status).toBe(1);
+		expect(res.stdout).toContain('DuckDB library checksum mismatch');
+		expect(existsSync(join(homeDir, '.local', 'bin', 'evidence'))).toBe(false);
 	});
 
 	it.each([

@@ -332,18 +332,26 @@ export default function adapter(options = {}) {
 			bunArgs.push(entryPoint, '--outfile', outFile);
 			const result = spawnSync('bun', bunArgs, { stdio: 'inherit' });
 			if (result.status !== 0) throw new Error(`bun build exited with code ${result.status}`);
-			if (duckdbTarget === 'windows-x64') {
-				// The embedded addon loads duckdb.dll through the Windows DLL search path.
-				// Ship it beside the executable; index.ts adds that directory to PATH.
+			const libraryName =
+				duckdbTarget === 'windows-x64'
+					? 'duckdb.dll'
+					: duckdbTarget.startsWith('darwin-')
+						? 'libduckdb.dylib'
+						: duckdbTarget.startsWith('linux-')
+							? 'libduckdb.so'
+							: null;
+			if (libraryName) {
+				// The embedded addon loads its shared library through the platform loader.
+				// Keep the matching library beside the executable for index.ts to expose.
 				const adapterRequire = createRequire(import.meta.url);
 				const apiPackage = adapterRequire.resolve('@duckdb/node-api/package.json');
 				const bindingPackage = createRequire(apiPackage).resolve(
 					'@duckdb/node-bindings/package.json'
 				);
 				const platformPackage = createRequire(bindingPackage).resolve(
-					'@duckdb/node-bindings-win32-x64/package.json'
+					`${includedDuckdbPackage}/package.json`
 				);
-				await copyFile(join(dirname(platformPackage), 'duckdb.dll'), join(opts.out, 'duckdb.dll'));
+				await copyFile(join(dirname(platformPackage), libraryName), join(opts.out, libraryName));
 			}
 
 			const stats = await stat(outFile);

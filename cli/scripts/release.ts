@@ -19,7 +19,7 @@
  */
 
 import { execSync } from 'child_process';
-import { readFileSync, existsSync, writeFileSync } from 'fs';
+import { readFileSync, existsSync, writeFileSync, copyFileSync } from 'fs';
 import { join } from 'path';
 import { createHash } from 'crypto';
 import { put } from '@vercel/blob';
@@ -131,6 +131,7 @@ execSync(`mkdir -p "${STAGING_DIR}"`);
 
 const binaries: Record<string, string> = {};
 let windowsDuckdbDll: string | undefined;
+const unixDuckdbLibraries: Record<string, string> = {};
 
 try {
 	for (const target of targets) {
@@ -156,6 +157,13 @@ try {
 			console.log(`  Built: ${stagedPath}`);
 			if (isWindows) {
 				windowsDuckdbDll = stageWindowsDuckdbDll(DIST_DIR, STAGING_DIR);
+			} else {
+				const extension = target.startsWith('darwin-') ? 'dylib' : 'so';
+				const builtLibrary = join(DIST_DIR, `libduckdb.${extension}`);
+				if (!existsSync(builtLibrary)) throw new Error(`Build failed: ${builtLibrary} not found`);
+				const stagedLibrary = join(STAGING_DIR, `libduckdb-${target}.${extension}`);
+				copyFileSync(builtLibrary, stagedLibrary);
+				unixDuckdbLibraries[target] = stagedLibrary;
 			}
 		} else {
 			if (!existsSync(stagedPath)) {
@@ -168,6 +176,12 @@ try {
 				if (!existsSync(windowsDuckdbDll)) {
 					throw new Error(`DuckDB DLL not found: ${windowsDuckdbDll}`);
 				}
+			} else {
+				const extension = target.startsWith('darwin-') ? 'dylib' : 'so';
+				const stagedLibrary = join(STAGING_DIR, `libduckdb-${target}.${extension}`);
+				if (!existsSync(stagedLibrary))
+					throw new Error(`DuckDB library not found: ${stagedLibrary}`);
+				unixDuckdbLibraries[target] = stagedLibrary;
 			}
 		}
 
@@ -238,6 +252,24 @@ for (const [target, path] of Object.entries(binaries)) {
 	console.log(`  ✔ ${blob.url} (sha256:${checksum.slice(0, 12)}…)`);
 }
 
+const duckdbLibraries: Record<string, string> = {};
+const duckdbLibraryChecksums: Record<string, string> = {};
+for (const [target, libraryPath] of Object.entries(unixDuckdbLibraries)) {
+	const data = readFileSync(libraryPath);
+	const checksum = createHash('sha256').update(data).digest('hex');
+	const extension = target.startsWith('darwin-') ? 'dylib' : 'so';
+	const blobPath = `${blobPrefix}/libduckdb-${target}.${extension}`;
+	const blob = await put(blobPath, data, {
+		access: 'public',
+		addRandomSuffix: false,
+		allowOverwrite: force,
+		token
+	});
+	duckdbLibraries[target] = blob.url;
+	duckdbLibraryChecksums[target] = checksum;
+	console.log(`  ✔ ${blob.url} (sha256:${checksum.slice(0, 12)}…)`);
+}
+
 // --- Prerelease: binaries only, leave the `latest` pointer untouched, then stop ---
 // Everything below this guard is the stable-release path (moves `latest`).
 
@@ -274,6 +306,8 @@ if (isPrerelease) {
 // In local mode, merge with existing version.json to preserve other platform URLs
 let existingBinaries: Record<string, string> = {};
 let existingChecksums: Record<string, string> = {};
+let existingDuckdbLibraries: Record<string, string> = {};
+let existingDuckdbLibraryChecksums: Record<string, string> = {};
 
 if (localOnly) {
 	try {
@@ -285,10 +319,14 @@ if (localOnly) {
 				binaries?: Record<string, string>;
 				checksums?: Record<string, string>;
 				duckdbDll?: { url: string; sha256: string };
+				duckdbLibraries?: Record<string, string>;
+				duckdbLibraryChecksums?: Record<string, string>;
 			};
 			existingBinaries = existing.binaries ?? {};
 			existingChecksums = existing.checksums ?? {};
 			duckdbDll ??= existing.duckdbDll;
+			existingDuckdbLibraries = existing.duckdbLibraries ?? {};
+			existingDuckdbLibraryChecksums = existing.duckdbLibraryChecksums ?? {};
 		}
 	} catch {
 		// First release — no existing version.json
@@ -300,7 +338,9 @@ const versionJson = {
 	minimum: MINIMUM_CLI_VERSION,
 	binaries: { ...existingBinaries, ...binaryUrls },
 	checksums: { ...existingChecksums, ...binaryChecksums },
-	duckdbDll
+	duckdbDll,
+	duckdbLibraries: { ...existingDuckdbLibraries, ...duckdbLibraries },
+	duckdbLibraryChecksums: { ...existingDuckdbLibraryChecksums, ...duckdbLibraryChecksums }
 };
 
 console.log('\n  Uploading cli/version.json...');

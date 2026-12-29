@@ -82,36 +82,37 @@ export async function syncWindowsAlias(currentBinary: string): Promise<void> {
 	}
 }
 
-/** Swap an executable and its Windows DuckDB DLL, restoring both on failure. */
+/** Swap an executable and its DuckDB shared library, restoring both on failure. */
 export async function replaceUpgradeFiles(
 	currentBinary: string,
 	binaryData: Uint8Array,
-	dllData?: Uint8Array,
-	isWindows = process.platform === 'win32'
+	libraryData?: Uint8Array,
+	isWindows = process.platform === 'win32',
+	libraryName = 'duckdb.dll'
 ): Promise<void> {
 	const dir = dirname(currentBinary);
 	const token = `${Date.now()}-${process.pid}`;
 	const tmpPath = join(dir, `.evidence-upgrade-${token}${isWindows ? '.exe' : ''}`);
 	const backupPath = `${currentBinary}.old`;
-	const dllPath = join(dir, 'duckdb.dll');
-	const tmpDllPath = join(dir, `.duckdb-upgrade-${token}.dll`);
-	const backupDllPath = join(dir, `.duckdb-upgrade-${token}.old`);
+	const libraryPath = join(dir, libraryName);
+	const tmpLibraryPath = join(dir, `.duckdb-upgrade-${token}.library`);
+	const backupLibraryPath = join(dir, `.duckdb-upgrade-${token}.old`);
 	await unlink(backupPath).catch(() => {});
 	try {
 		await writeFile(tmpPath, binaryData, { mode: 0o755 });
-		if (dllData) await writeFile(tmpDllPath, dllData);
-		let dllBackedUp = false;
-		let dllInstalled = false;
+		if (libraryData) await writeFile(tmpLibraryPath, libraryData);
+		let libraryBackedUp = false;
+		let libraryInstalled = false;
 		let binaryBackedUp = false;
 		let binaryInstalled = false;
 		try {
-			if (dllData) {
-				if (await exists(dllPath)) {
-					await rename(dllPath, backupDllPath);
-					dllBackedUp = true;
+			if (libraryData) {
+				if (await exists(libraryPath)) {
+					await rename(libraryPath, backupLibraryPath);
+					libraryBackedUp = true;
 				}
-				await rename(tmpDllPath, dllPath);
-				dllInstalled = true;
+				await rename(tmpLibraryPath, libraryPath);
+				libraryInstalled = true;
 			}
 			await rename(currentBinary, backupPath);
 			binaryBackedUp = true;
@@ -121,15 +122,15 @@ export async function replaceUpgradeFiles(
 		} catch (err) {
 			if (binaryInstalled) await unlink(currentBinary).catch(() => {});
 			if (binaryBackedUp) await rename(backupPath, currentBinary).catch(() => {});
-			if (dllInstalled) await unlink(dllPath).catch(() => {});
-			if (dllBackedUp) await rename(backupDllPath, dllPath).catch(() => {});
+			if (libraryInstalled) await unlink(libraryPath).catch(() => {});
+			if (libraryBackedUp) await rename(backupLibraryPath, libraryPath).catch(() => {});
 			throw err;
 		}
 		await unlink(backupPath).catch(() => {});
-		if (dllBackedUp) await unlink(backupDllPath).catch(() => {});
+		if (libraryBackedUp) await unlink(backupLibraryPath).catch(() => {});
 	} finally {
 		await unlink(tmpPath).catch(() => {});
-		await unlink(tmpDllPath).catch(() => {});
+		await unlink(tmpLibraryPath).catch(() => {});
 	}
 }
 
@@ -179,8 +180,17 @@ export async function upgrade(): Promise<void> {
 		printInstallerFallback();
 		process.exit(1);
 	}
-	if (isWindows && (!result.duckdbDll?.url || !result.duckdbDll.sha256)) {
-		console.error('  ✖ The Windows release is missing its DuckDB DLL.');
+	const libraryName = isWindows
+		? 'duckdb.dll'
+		: process.platform === 'darwin'
+			? 'libduckdb.dylib'
+			: 'libduckdb.so';
+	const libraryUrl = isWindows ? result.duckdbDll?.url : result.duckdbLibraries?.[platformKey];
+	const libraryChecksum = isWindows
+		? result.duckdbDll?.sha256
+		: result.duckdbLibraryChecksums?.[platformKey];
+	if (!libraryUrl || !libraryChecksum) {
+		console.error(`  ✖ The ${platformKey} release is missing its DuckDB shared library.`);
 		printInstallerFallback();
 		process.exit(1);
 	}
@@ -236,26 +246,22 @@ export async function upgrade(): Promise<void> {
 				process.exit(1);
 			}
 		}
-		let dllData: Uint8Array | undefined;
-		if (isWindows) {
-			const dllInfo = result.duckdbDll!;
-			const dllResponse = await fetch(dllInfo.url);
-			if (!dllResponse.ok) {
-				throw new Error(
-					`DuckDB DLL download failed: ${dllResponse.status} ${dllResponse.statusText}`
-				);
-			}
-			dllData = new Uint8Array(await dllResponse.arrayBuffer());
-			const actualDllHash = createHash('sha256').update(dllData).digest('hex');
-			if (actualDllHash !== dllInfo.sha256) {
-				throw new Error(
-					`DuckDB DLL checksum mismatch (expected ${dllInfo.sha256}, got ${actualDllHash})`
-				);
-			}
+		const libraryResponse = await fetch(libraryUrl);
+		if (!libraryResponse.ok) {
+			throw new Error(
+				`DuckDB library download failed: ${libraryResponse.status} ${libraryResponse.statusText}`
+			);
+		}
+		const libraryData = new Uint8Array(await libraryResponse.arrayBuffer());
+		const actualLibraryHash = createHash('sha256').update(libraryData).digest('hex');
+		if (actualLibraryHash !== libraryChecksum) {
+			throw new Error(
+				`DuckDB library checksum mismatch (expected ${libraryChecksum}, got ${actualLibraryHash})`
+			);
 		}
 
 		// Rename-swap works on Windows too: a running exe can be renamed, just not overwritten.
-		await replaceUpgradeFiles(currentBinary, data, dllData, isWindows);
+		await replaceUpgradeFiles(currentBinary, data, libraryData, isWindows, libraryName);
 
 		console.log(`  ✔ Upgraded to v${result.latest}.`);
 		if (isWindows) await syncWindowsAlias(currentBinary);

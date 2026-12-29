@@ -34,6 +34,8 @@ RUN set -e; \
 	esac; \
 	curl -fsSL "https://gaamozau3jchzs3r.public.blob.vercel-storage.com/cli/v${EVIDENCE_VERSION}/evidence-${target}" \
 		-o /usr/local/bin/evidence; \
+	curl -fsSL "https://gaamozau3jchzs3r.public.blob.vercel-storage.com/cli/v${EVIDENCE_VERSION}/libduckdb-${target}.so" \
+		-o /usr/local/bin/libduckdb.so; \
 	chmod +x /usr/local/bin/evidence
 
 FROM debian:bookworm-slim
@@ -44,6 +46,7 @@ RUN apt-get update \
 	&& rm -rf /var/lib/apt/lists/*
 
 COPY --from=install /usr/local/bin/evidence /usr/local/bin/evidence
+COPY --from=install /usr/local/bin/libduckdb.so /usr/local/bin/libduckdb.so
 
 RUN useradd --create-home --uid 10001 evidence \
 	&& mkdir -p /project \
