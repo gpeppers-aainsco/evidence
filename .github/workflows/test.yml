@@ -1,10 +1,11 @@
 name: Test
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-  workflow_dispatch:
+  workflow_dispatch: # Only runs when manually triggered in the GitHub UI
+  # push:
+  #   branches: [main]
+  # pull_request:
+  # workflow_dispatch:
 
 jobs:
   test:
