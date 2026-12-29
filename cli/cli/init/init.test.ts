@@ -135,6 +135,17 @@ describe('runInit', () => {
 			const cfg = await loadProjectConfig(path.join(workDir, 'my-project'));
 			expect(cfg.project.name).toBe('my-project');
 		});
+
+		it.skipIf(process.platform !== 'win32')(
+			'uses a backslash as a directory separator and names the final directory',
+			async () => {
+				const result = await runInit({ targetDir: 'nested\\report', cwd: workDir });
+				expect(result.projectRoot).toBe(path.join(workDir, 'nested', 'report'));
+
+				const cfg = await loadProjectConfig(result.projectRoot);
+				expect(cfg.project.name).toBe('report');
+			}
+		);
 	});
 
 	describe('non-empty refusal', () => {
@@ -163,6 +174,20 @@ describe('runInit', () => {
 
 			await expect(runInit({ targetDir: 'taken', cwd: workDir })).rejects.toThrow(InitError);
 		});
+
+		it.skipIf(process.platform !== 'win32')(
+			'refuses a non-empty target even when its name uses different case',
+			async () => {
+				const projectDir = path.join(workDir, 'CaseProject');
+				await mkdir(projectDir);
+				await writeFile(path.join(projectDir, 'keep.txt'), 'keep', 'utf-8');
+
+				await expect(runInit({ targetDir: 'caseproject', cwd: workDir })).rejects.toThrow(
+					InitError
+				);
+				expect(await readFile(path.join(projectDir, 'keep.txt'), 'utf-8')).toBe('keep');
+			}
+		);
 
 		it('does not partially write when refusing', async () => {
 			await writeFile(path.join(workDir, 'anything.txt'), 'x', 'utf-8');
@@ -222,6 +247,26 @@ describe('runInit', () => {
 
 			expect(await exists(path.join(workDir, 'brand-new', 'evidence.config.yaml'))).toBe(true);
 		});
+
+		it.skipIf(process.platform !== 'win32')(
+			'does not clear an existing directory through a trailing dot or space alias',
+			async () => {
+				const projectDir = path.join(workDir, 'report');
+				const nestedProjectDir = path.join(workDir, 'parent', 'report');
+				await mkdir(projectDir);
+				await mkdir(nestedProjectDir, { recursive: true });
+				await writeFile(path.join(projectDir, 'keep.txt'), 'keep', 'utf-8');
+				await writeFile(path.join(nestedProjectDir, 'keep.txt'), 'keep', 'utf-8');
+
+				for (const targetDir of ['report.', 'report ', 'parent.\\report']) {
+					await expect(runInit({ targetDir, cwd: workDir, force: true })).rejects.toThrow(
+						InitError
+					);
+				}
+				expect(await readFile(path.join(projectDir, 'keep.txt'), 'utf-8')).toBe('keep');
+				expect(await readFile(path.join(nestedProjectDir, 'keep.txt'), 'utf-8')).toBe('keep');
+			}
+		);
 	});
 
 	describe('--warehouse scaffolds connection.yaml', () => {
@@ -313,20 +358,33 @@ describe('runInit', () => {
 	});
 
 	describe('YAML safety for project name', () => {
-		it('produces valid YAML when the target directory name contains a double quote', async () => {
-			await runInit({ targetDir: 'has"quote', cwd: workDir });
+		it('preserves a YAML comment character in a valid directory name', async () => {
+			await runInit({ targetDir: 'has # comment', cwd: workDir });
 
-			// loadProjectConfig parsing the file is the real test — if escaping
-			// is wrong, js-yaml throws before we get here.
-			const cfg = await loadProjectConfig(path.join(workDir, 'has"quote'));
-			expect(cfg.project.name).toBe('has"quote');
+			const cfg = await loadProjectConfig(path.join(workDir, 'has # comment'));
+			expect(cfg.project.name).toBe('has # comment');
 		});
 
-		it('produces valid YAML when the target directory name contains a backslash', async () => {
-			await runInit({ targetDir: 'has\\back', cwd: workDir });
+		it.skipIf(process.platform === 'win32')(
+			'produces valid YAML when the target directory name contains a double quote',
+			async () => {
+				await runInit({ targetDir: 'has"quote', cwd: workDir });
 
-			const cfg = await loadProjectConfig(path.join(workDir, 'has\\back'));
-			expect(cfg.project.name).toBe('has\\back');
-		});
+				// loadProjectConfig parsing the file is the real test — if escaping
+				// is wrong, js-yaml throws before we get here.
+				const cfg = await loadProjectConfig(path.join(workDir, 'has"quote'));
+				expect(cfg.project.name).toBe('has"quote');
+			}
+		);
+
+		it.skipIf(process.platform === 'win32')(
+			'produces valid YAML when the target directory name contains a backslash',
+			async () => {
+				await runInit({ targetDir: 'has\\back', cwd: workDir });
+
+				const cfg = await loadProjectConfig(path.join(workDir, 'has\\back'));
+				expect(cfg.project.name).toBe('has\\back');
+			}
+		);
 	});
 });

@@ -149,6 +149,7 @@ export interface RunInitResult {
 }
 
 export async function runInit(options: RunInitOptions): Promise<RunInitResult> {
+	assertUnambiguousWindowsTarget(options.targetDir);
 	const projectRoot = options.targetDir
 		? path.resolve(options.cwd, options.targetDir)
 		: path.resolve(options.cwd);
@@ -210,6 +211,21 @@ export async function runInit(options: RunInitOptions): Promise<RunInitResult> {
 		createdDirectory: options.targetDir !== null,
 		warehouse
 	};
+}
+
+function assertUnambiguousWindowsTarget(targetDir: string | null): void {
+	if (process.platform !== 'win32' || !targetDir) return;
+	// Win32 resolves "report." and "report " to "report". Reject every supplied
+	// segment before --force can clear a different directory through that alias.
+	const withoutRoot = targetDir.slice(path.win32.parse(targetDir).root.length);
+	for (const segment of withoutRoot.split(/[\\/]+/)) {
+		if (!segment || segment === '.' || segment === '..') continue;
+		if (/[. ]$/.test(segment)) {
+			throw new InitError(
+				`Windows removes trailing periods or spaces from directory names: ${JSON.stringify(segment)}`
+			);
+		}
+	}
 }
 
 async function isEmptyOrMissing(dir: string): Promise<boolean> {
