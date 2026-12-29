@@ -1,0 +1,3 @@
+[install]
+# The root Vitest config and CLI build resolve dependencies shared by workspaces.
+linker = "hoisted"

@@ -1,6 +1,6 @@
 # Third-party notices
 
-The `patches/` directory contains modifications to the following third-party packages, applied at install time via pnpm's `patchedDependencies`. Each patch is a derivative of the package it modifies and is distributed under that package's original license, not this repository's LICENSE.
+The `patches/` directory contains modifications to the following third-party packages, applied at install time via Bun's `patchedDependencies`. Each patch is a derivative of the package it modifies and is distributed under that package's original license, not this repository's LICENSE.
 
 | Package | License | Copyright |
 | --- | --- | --- |

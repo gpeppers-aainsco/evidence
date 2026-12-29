@@ -6,7 +6,7 @@
  * forwarding the user's project directory via EVIDENCE_PROJECT_CWD.
  *
  * Used when running from source (detected via `process.execPath`) — see
- * the `dev` case in `index.ts` and `pnpm evd dev`.
+ * the `dev` case in `index.ts` and `bun run evd dev`.
  */
 
 import { spawn } from 'node:child_process';
@@ -39,7 +39,7 @@ export async function startDevServer(options: DevServerOptions): Promise<void> {
 	console.log(`  Mode: dev${devStatus ? `\n  ${devStatus}` : ''}`);
 	console.log(`  Starting vite dev (project: ${projectCwd})\n`);
 
-	const child = spawn('pnpm', viteArgs, {
+	const child = spawn('bun', viteArgs, {
 		cwd: cliRoot,
 		stdio: 'inherit',
 		env: {
@@ -58,7 +58,7 @@ export async function startDevServer(options: DevServerOptions): Promise<void> {
 		child.on('error', (err) => {
 			const code = (err as NodeJS.ErrnoException).code;
 			if (code === 'ENOENT') {
-				console.error('  ✗ pnpm not found — ensure pnpm is installed and in your PATH.');
+				console.error('  ✗ bun not found — ensure Bun is installed and in your PATH.');
 			} else {
 				console.error(`  ✗ Failed to start vite dev: ${err.message}`);
 			}

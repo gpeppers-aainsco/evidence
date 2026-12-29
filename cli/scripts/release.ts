@@ -18,7 +18,7 @@
  *   bun run cli/scripts/release.ts --dev --local   # Dev binary: staging defaults baked in, uploads to v<VERSION>-dev/
  */
 
-import { execSync } from 'child_process';
+import { execSync, spawnSync } from 'child_process';
 import { readFileSync, existsSync, writeFileSync, copyFileSync } from 'fs';
 import { join } from 'path';
 import { createHash } from 'crypto';
@@ -81,7 +81,7 @@ const devBuild = process.argv.includes('--dev');
 
 // Dev build: bake staging QE host into build-defaults.ts before compiling,
 // then restore after. Writing the file is more reliable than env var
-// propagation through pnpm → SvelteKit → adapter subprocess chains.
+// propagation through Bun → SvelteKit → adapter subprocess chains.
 const DEV_WORKOS_CLIENT_ID = 'client_01HE8FGYA06M92RD39M3KAR99C'; // staging → fearless-backyard
 const DEV_QUERY_ENGINE_HOST = 'https://query-engine-service.mentha.fyi';
 const BUILD_DEFAULTS_PATH = join(CLI_DIR, 'cli', 'build-defaults.ts');
@@ -129,6 +129,17 @@ console.log('='.repeat(40));
 const STAGING_DIR = join(CLI_DIR, '.release-staging');
 execSync(`mkdir -p "${STAGING_DIR}"`);
 
+if (!uploadOnly && !localOnly) {
+	// Cross-target Bun builds must have each target's prebuilt DuckDB addon available.
+	const install = spawnSync(
+		'bun',
+		['install', '--frozen-lockfile', '--os=*', '--cpu=*', '--libc=*', '--ignore-scripts'],
+		{ cwd: ROOT_DIR, stdio: 'inherit' }
+	);
+	if (install.status !== 0)
+		throw new Error(`bun install for release targets exited with code ${install.status}`);
+}
+
 const binaries: Record<string, string> = {};
 let windowsDuckdbDll: string | undefined;
 const unixDuckdbLibraries: Record<string, string> = {};
@@ -142,7 +153,7 @@ try {
 		if (!uploadOnly) {
 			console.log(`\nBuilding for ${target}...`);
 			const qeEnv = devBuild ? `BUILD_QUERY_ENGINE_HOST=${DEV_QUERY_ENGINE_HOST} ` : '';
-			execSync(`${qeEnv}CLI_BUILD_TARGET=${target} pnpm cli:build`, {
+			execSync(`${qeEnv}CLI_BUILD_TARGET=${target} bun run cli:build`, {
 				cwd: ROOT_DIR,
 				stdio: 'inherit'
 			});

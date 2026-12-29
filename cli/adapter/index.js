@@ -304,8 +304,8 @@ export default function adapter(options = {}) {
 				'--external',
 				'vite'
 			];
-			// Keep only the target addon in the executable. pnpm installs all
-			// optional architectures for cross-compilation (package.json).
+			// Keep only the target addon in the executable. Release builds install
+			// every optional architecture before cross-compilation.
 			for (const packageName of duckdbPlatformPackages) {
 				if (packageName !== includedDuckdbPackage) bunArgs.push('--external', packageName);
 			}

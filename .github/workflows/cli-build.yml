@@ -13,14 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "24.22.2"
-          cache: "pnpm"
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -28,10 +24,10 @@ jobs:
           bun-version: "1.5.0"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Build CLI
-        run: pnpm cli:build
+        run: bun run cli:build
 
       - name: Smoke test
         run: ./cli/dist/evidence version
@@ -45,14 +41,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "24.22.2"
-          cache: "pnpm"
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -60,10 +52,10 @@ jobs:
           bun-version: "1.5.0"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Build CLI
-        run: pnpm cli:build
+        run: bun run cli:build
 
       - name: Smoke test packaged DuckDB
         run: bash ./cli/scripts/smoke-duckdb.sh ./cli/dist/evidence
@@ -74,14 +66,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "24.22.2"
-          cache: "pnpm"
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -89,10 +77,10 @@ jobs:
           bun-version: "1.5.0"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Build CLI
-        run: pnpm cli:build
+        run: bun run cli:build
 
       - name: Smoke test packaged DuckDB
         shell: pwsh

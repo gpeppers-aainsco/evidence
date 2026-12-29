@@ -230,7 +230,7 @@ const attributes = {
  * Build the "Network Allowlist" docs section from the CSP origin constants
  * in `html-csp.ts`. The constants are the single source of truth — if you
  * add or remove a host there, this section regenerates on the next
- * `pnpm docs:generate` run.
+ * `bun run docs:generate` run.
  */
 function buildAllowlistSection(): string {
 	const renderList = (origins: readonly string[]): string =>

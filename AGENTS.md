@@ -17,13 +17,15 @@ Coordinate additions or renames at the repository root with a maintainer.
 
 ## Scripts
 
-Requires [Node](https://nodejs.org) 24+, [pnpm](https://pnpm.io) and [bun](https://bun.com).
+Requires [Node](https://nodejs.org) 24+ and [Bun](https://bun.com) 1.5.
 
-| Task                                              | Command          |
-| ------------------------------------------------- | ---------------- |
-| Install                                           | `pnpm install`   |
-| Build the CLI (to `cli/dist/evidence`)            | `pnpm cli:build` |
-| Unit tests                                        | `pnpm test`      |
-| Type check                                        | `pnpm check`     |
-| Run the CLI locally (against the fixture project) | `pnpm evd`       |
-| Docs site                                         | `pnpm docs:dev`  |
+| Task | Command |
+| --- | --- |
+| Install | `bun install` |
+| Build the CLI (to `cli/dist/evidence`) | `bun run cli:build` |
+| Unit tests | `bun run test` |
+| Type check | `bun run check` |
+| Run the CLI locally (against the fixture project) | `bun run evd` |
+| Docs site | `bun run docs:dev` |
+
+The full test suite requires `chdb`, whose installer does not support Windows. Run it on Linux after `bun pm trust chdb`; CI performs that step.

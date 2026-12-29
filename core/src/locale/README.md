@@ -128,15 +128,15 @@ primary language.
 ## 4. Check
 
 ```bash
-pnpm --filter @evidence/core test -- src/locale
-pnpm --filter @evidence/core check
+bun --filter @evidence/core test -- src/locale
+bun --filter @evidence/core check
 ```
 
 `date-locale.test.ts` renders every pattern for every registered language and
 checks the invariants above (single line, distinct months / quarters / hours,
 week ranges resolve). `messages.test.ts` checks key parity with English,
 placeholder parity, the length budget, and that each plural family defines
-every CLDR category of the language. Then look at it: run `pnpm evd dev` in a project whose `translations.yaml`
+every CLDR category of the language. Then look at it: run `bun run evd dev` in a project whose `translations.yaml`
 has a top-level key for your language, pick it in the language menu, and open
 a page with a monthly chart, a table and a date range picker.
 

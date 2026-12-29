@@ -10,11 +10,11 @@ When a contribution is included, maintainers may close the PR with a link to the
 
 ## Build from Source
 
-Requires [Node](https://nodejs.org) 24+, [pnpm](https://pnpm.io) and [bun](https://bun.com).
+Requires [Node](https://nodejs.org) 24+ and [Bun](https://bun.com) 1.5.
 
 ```bash
-pnpm install
-pnpm run cli:build
+bun install
+bun run cli:build
 ```
 
 The binary is written to `cli/dist/evidence`.
@@ -22,8 +22,8 @@ The binary is written to `cli/dist/evidence`.
 To run the CLI from source without building:
 
 ```bash
-pnpm evd help
-pnpm evd dev
+bun run evd help
+bun run evd dev
 ```
 
 ## Running tests
@@ -31,10 +31,12 @@ pnpm evd dev
 Unit tests use [Vitest](https://vitest.dev) and live next to source as `*.test.ts`, mostly under `core/` and `cli/`.
 
 ```bash
-pnpm test              # run all tests
-pnpm test -- -t "name" # filter by test name
-pnpm check             # type check (core + cli)
+bun run test                             # run all tests
+bun --filter @evidence/core test -t "name" # filter core tests by name
+bun run check                            # type check (core + cli)
 ```
+
+The full test suite uses `chdb`, whose installer supports Linux and macOS. Run `bun pm trust chdb` after installing dependencies on those systems; the test workflow does this automatically. Run the full suite on Linux when developing from Windows.
 
 ## Adding a language
 

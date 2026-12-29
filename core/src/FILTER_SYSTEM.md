@@ -706,8 +706,8 @@ SvelteKit's `page` object (from `$app/state`) is a reactive proxy. It exposes `.
 
 This distinction only manifests in **production builds**. In development mode, SvelteKit has additional guards and different internal handling that prevents the `{#key}` from re-firing. This means:
 
-- Tests run against `pnpm run dev` will NOT catch this bug
-- Only tests against `pnpm run build && pnpm run preview` (or deployed previews) will reproduce it
+- Tests run against `bun run dev` will NOT catch this bug
+- Only tests against `bun run build && bun run preview` (or deployed previews) will reproduce it
 - A developer can work locally for days without seeing the issue
 
 ### Concrete impact
@@ -916,7 +916,7 @@ The onclick handler modifies `e.currentTarget.href` before SvelteKit's delegated
 
 ### Architectural
 
-5. **Dev vs production behavior gap**: The `{#key}` destruction issue only occurs in production builds. There is currently no automated test that runs against a production build to catch regressions. E2E tests should run against `pnpm run build && pnpm run preview` for accurate coverage.
+5. **Dev vs production behavior gap**: The `{#key}` destruction issue only occurs in production builds. There is currently no automated test that runs against a production build to catch regressions. E2E tests should run against `bun run build && bun run preview` for accurate coverage.
 
 6. **Double navigation for sidebar/programmatic navigation**: The `beforeNavigate` hook cancels the original navigation and starts a new one via `goto()` with merged params. A `lastMergedUrl` guard ensures the second `beforeNavigate` invocation is a no-op, so other hooks or side effects (analytics, spinners) won't fire twice. The guard is reset immediately after matching, so it has no effect on subsequent navigations.
 

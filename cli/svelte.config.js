@@ -9,7 +9,7 @@ const config = {
 	kit: {
 		adapter: adapter({
 			binaryName: 'evidence',
-			out: 'dist'
+			out: process.env.CLI_BUILD_OUT?.trim() || 'dist'
 		}),
 		alias: {
 			'@evidence/core': path.resolve('../core/src'),

@@ -6,17 +6,17 @@ Evidence Studio local development CLI.
 
 ```bash
 # Install dependencies (from monorepo root)
-pnpm install
+bun install
 
 # Run a CLI command from source — instant, no build (defaults to cli/test-environment)
-pnpm evd query "select 1"
-pnpm evd help
+bun run evd query "select 1"
+bun run evd help
 
 # Run the dev server from source against the test playground
-pnpm evd dev
+bun run evd dev
 
 # Build the CLI binary (requires Bun installed globally)
-pnpm cli:build
+bun run cli:build
 
 # Run the binary
 ./cli/dist/evidence
@@ -195,16 +195,16 @@ Request → Bun.serve()
 
 ### Prerequisites
 
-- [Bun](https://bun.sh) v1.2.18+ (required for running CLI source and for binary compilation)
-- [pnpm](https://pnpm.io) (for package management)
+- [Node.js](https://nodejs.org) 24+ (for the build scripts)
+- [Bun](https://bun.com) 1.5 (for package management, local development, and binary compilation)
 
 ### Day-to-day workflow
 
-| What you're working on              | Run              | Build needed? |
-| ----------------------------------- | ---------------- | ------------- |
-| `evidence dev` flow / Svelte routes | `pnpm evd dev`   | no            |
-| Other CLI commands                  | `pnpm evd <cmd>` | no            |
-| Final binary smoke test             | `pnpm cli:build` | yes           |
+| What you're working on              | Run                 | Build needed? |
+| ----------------------------------- | ------------------- | ------------- |
+| `evidence dev` flow / Svelte routes | `bun run evd dev`   | no            |
+| Other CLI commands                  | `bun run evd <cmd>` | no            |
+| Final binary smoke test             | `bun run cli:build` | yes           |
 
 Both scripts default to the `cli/test-environment` playground regardless of where you invoke them from. Pass `--project <path>` to override the target directory.
 
@@ -242,10 +242,10 @@ sudo mv /usr/local/bin/evidence.old /usr/local/bin/evidence
 #### Examples — all run from the monorepo root
 
 ```bash
-pnpm evd help
-pnpm evd query "select 1"                  # against cli/test-environment (NDJSON)
-pnpm evd --project ./some/dir validate     # override to an arbitrary project
-pnpm evd dev --port 5173                   # extra flags forward to the dev server
+bun run evd help
+bun run evd query "select 1"                  # against cli/test-environment (NDJSON)
+bun run evd --project ./some/dir validate     # override to an arbitrary project
+bun run evd dev --port 5173                   # extra flags forward to the dev server
 ```
 
 ### Output formats
@@ -300,21 +300,21 @@ The commands that are pure TypeScript and don't need the SvelteKit bundle: `help
 
 `validate` and `docs` go through SvelteKit's HTTP layer, which uses `import.meta.glob` — a vite-only construct. Two options:
 
-- Run `pnpm cli:build` once, then `./cli/dist/evidence validate` reflects the latest source. (You only need to rebuild when SvelteKit-side code changes.)
-- Or run `pnpm evd dev` and hit the same endpoints directly: `curl -H 'X-Evidence-CLI: 1' http://localhost:3000/api/validate`.
+- Run `bun run cli:build` once, then `./cli/dist/evidence validate` reflects the latest source. (You only need to rebuild when SvelteKit-side code changes.)
+- Or run `bun run evd dev` and hit the same endpoints directly: `curl -H 'X-Evidence-CLI: 1' http://localhost:3000/api/validate`.
 
 ### Other commands
 
 ```bash
-pnpm cli:build       # Build production binary
-pnpm cli:check       # Type check
-pnpm cli:lint        # Lint & format check
-pnpm --filter @evidence/cli format
+bun run cli:build       # Build production binary
+bun run cli:check       # Type check
+bun run cli:lint        # Lint & format check
+bun --filter @evidence/cli format
 ```
 
 ### Dev vs Production
 
-| Aspect    | `pnpm evd dev`            | `./dist/evidence`  |
+| Aspect    | `bun run evd dev`            | `./dist/evidence`  |
 | --------- | ------------------------- | ------------------ |
 | Server    | Vite dev server (spawned) | Bun.serve()        |
 | Assets    | Served from disk          | Embedded in binary |
